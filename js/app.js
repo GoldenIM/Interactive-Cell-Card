@@ -779,24 +779,11 @@
     bindModalCommon();
   }
 
-  // หน้าการ์ดขูด: เลนส์กล้องจุลทรรศน์กับเซลล์รอบ ๆ โทนฟ้าสว่าง
+  // หน้าการ์ดขูด: เลนส์กล้องจุลทรรศน์บนพื้นฟ้าสว่าง
   function drawCover(x, S) {
     var g = x.createLinearGradient(0, 0, S * .4, S);
     g.addColorStop(0, '#d9f2ff'); g.addColorStop(.55, '#a8deff'); g.addColorStop(1, '#7cc8fa');
     x.fillStyle = g; x.fillRect(0, 0, S, S);
-    function blob(cx, cy, r, rot, fill, line, core) {   // เซลล์ทรงมนขอบหยัก
-      x.save(); x.translate(cx, cy); x.rotate(rot); x.beginPath();
-      for (var i = 0; i <= 60; i++) { var a = i / 60 * Math.PI * 2, k = r * (1 + .07 * Math.sin(3 * a) + .05 * Math.cos(2 * a)); x.lineTo(Math.cos(a) * k * 1.1, Math.sin(a) * k * .92); }
-      x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = 4; x.strokeStyle = line; x.stroke();
-      x.beginPath(); x.arc(r * .16, r * .08, r * .34, 0, 7); x.fillStyle = core; x.fill();
-      x.beginPath(); x.arc(r * .24, r * .02, r * .12, 0, 7); x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
-      [[-.55, -.3], [-.4, .45], [.6, -.45]].forEach(function (p) { x.beginPath(); x.arc(p[0] * r, p[1] * r, r * .09, 0, 7); x.fillStyle = core; x.fill(); });
-      x.restore();
-    }
-    blob(30, 40, 46, .3, '#c9f3dc', '#fff', '#7fd9ab');
-    blob(276, 66, 40, 2.1, '#ffdfe6', '#fff', '#ff9fb2');
-    blob(24, 232, 34, 1.2, '#fff0bf', '#fff', '#ffce54');
-    blob(284, 244, 44, -.5, '#cfe6ff', '#fff', '#7db4f5');
     // เลนส์
     x.save(); x.shadowColor = 'rgba(20,90,150,.28)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
     x.beginPath(); x.arc(150, 126, 90, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
@@ -821,7 +808,7 @@
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.scale(Q, Q); drawCover(ctx, S);
     var tip = document.createElement('div'); tip.className = 'scratch-tip';
-    tip.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 26V9.5a4 4 0 0 1 8 0V21l11.2 2.6c2.8.7 4.6 3.3 4.2 6.2l-1.2 8.4C38.7 42 35.6 45 31.8 45H25c-2.4 0-4.6-1-6.2-2.8L8.6 31.1a3.7 3.7 0 0 1 5.300-5.200z" fill="#ffd9b8" stroke="#0f3557" stroke-width="3" stroke-linejoin="round"/></svg><span>ขูดเพื่อดูภาพ</span>';
+    tip.textContent = 'ขูดเพื่อดูภาพ';
     box.appendChild(tip);
     var rb = $('#q-reveal');
     function reveal() {
