@@ -45,7 +45,7 @@ for (let s = 0; s < 300; s++) {
     }));
   }
 }
-// ระดับเก่าจาก MLM ใช้เป็นรอบมาตรฐาน
+// ระดับเก่าใช้เป็นรอบมาตรฐาน
 ok(eng.newGame({ cellType: 'plant', level: 'hard', seed: 1 }).level === 'standard', 'legacy level -> standard');
 
 // คะแนนจากการ์ด: ชื่อถูก, หน้าที่ผิด 1 ครั้งแล้วถูก = ได้เต็ม 2

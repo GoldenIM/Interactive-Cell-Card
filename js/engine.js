@@ -173,7 +173,7 @@
   }
 
   Engine.prototype.newGame = function (opts) {
-    // ระดับเดิม (easy/medium/hard) จาก MLM เก่าจะถูกใช้เป็นรอบมาตรฐาน
+    // ระดับเดิม (easy/medium/hard)จะถูกใช้เป็นรอบมาตรฐาน
     var cellType = opts.cellType, levelKey = LEVELS[opts.level] ? opts.level : DEFAULT_LEVEL;
     if (!CELL_LABELS[cellType]) throw new Error('unknown cell type ' + cellType);
     var seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
@@ -362,7 +362,7 @@
     return org.hint.func;
   };
 
-  /* ---------- ผลลัพธ์ JSON สำหรับหน้าสรุปและ MLM ---------- */
+  /* ---------- ผลลัพธ์ JSON สำหรับหน้าสรุป ---------- */
   Engine.prototype.result = function (game) {
     var self = this, lv = LEVELS[game.level];
     var earned = 0, max = 0, wrong = 0, passed = 0, timeTotal = 0, doneCount = 0;

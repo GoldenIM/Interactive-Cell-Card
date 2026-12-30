@@ -1,4 +1,4 @@
-// รวมทุกไฟล์เป็น HTML ไฟล์เดียว (สำหรับอัปโหลดเข้า MLM ที่รับไฟล์เดียว)
+// รวมทุกไฟล์เป็น HTML ไฟล์เดียว (พกไปเปิดหรือส่งต่อได้ในไฟล์เดียว)
 // ใช้: node tools/build-single.js   -> dist/cell-mystery.html
 const fs = require('fs');
 const path = require('path');

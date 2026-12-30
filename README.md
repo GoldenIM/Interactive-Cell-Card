@@ -1,10 +1,10 @@
 # Cell Card
 
-เกมการศึกษาเรื่องเซลล์พืชและเซลล์สัตว์ (HTML5 + JavaScript ไม่ต้องติดตั้งอะไรเพิ่ม) ใช้ได้ทั้งมือถือและคอมพิวเตอร์ ฝังใน MLM ได้
+เกมการศึกษาเรื่องเซลล์พืชและเซลล์สัตว์ (HTML5 + JavaScript ไม่ต้องติดตั้งอะไรเพิ่ม) ใช้ได้ทั้งมือถือและคอมพิวเตอร์
 
 ## เปิดเล่น
 - เปิด `index.html` ในเบราว์เซอร์ได้เลย (หรือรันเซิร์ฟเวอร์แบบ static ก็ได้ เช่น `python -m http.server`)
-- ถ้า MLM รับได้แค่ไฟล์เดียว: รัน `node tools/build-single.js` แล้วจะได้ `dist/cell-mystery.html` ที่รวมทุกอย่างไว้ในไฟล์เดียว
+- ถ้าต้องการพกไปไฟล์เดียว: รัน `node tools/build-single.js` แล้วจะได้ `dist/cell-mystery.html` ที่รวมทุกอย่างไว้ในไฟล์เดียว
 
 ### พารามิเตอร์ใน URL
 | พารามิเตอร์ | ค่า | ความหมาย |
@@ -17,12 +17,12 @@
 
 ## โครงสร้างไฟล์
 ```
-index.html          หน้าเกม + ค่าตั้งการเชื่อม MLM (CELL_MYSTERY_CONFIG)
+index.html          หน้าเกม
 css/style.css       หน้าตา UI, animation, รองรับมือถือ/แท็บเล็ต/คอมพิวเตอร์
 js/data.js          ข้อมูลส่วนประกอบเซลล์ (JSON): ชื่อ, หน้าที่, คำตอบที่ยอมรับ, คำสำคัญ, คำใบ้
 js/engine.js        ตรรกะเกมล้วน (ไม่แตะหน้าจอ): สุ่มโจทย์, ตรวจคำตอบ, คิดคะแนน, ผลลัพธ์ JSON
 js/art.js           ภาพ SVG ของเซลล์และออร์แกเนลล์ แยกชั้นตามชิ้นส่วน (ภาพสี + ภาพเงา)
-js/app.js           หน้าจอและการโต้ตอบ + สะพานเชื่อม MLM
+js/app.js           หน้าจอและการโต้ตอบ
 js/compare.js       โหมดเปรียบเทียบเซลล์พืช–สัตว์: เนื้อหา (แยกกลุ่ม / จริง-ไม่จริง / ถามตอบ / ตารางสรุป) + ตรรกะคิดคะแนน
 img/3d/*.webp       ไอคอนชิ้นส่วน (สี/เงา แยกพืช-สัตว์) และภาพเซลล์ ที่เรนเดอร์จากโมเดล 3 มิติ
 models/*.glb        โมเดล 3 มิติเซลล์พืช/สัตว์ (ลดขนาดจากต้นฉบับ 67 MB เหลือ ~2 MB)
@@ -31,7 +31,6 @@ src3d/viewer.js     ตัวแสดงโมเดล 3 มิติ (three.j
 tools/build-3d.js   รวม three.js + viewer: npm install แล้ว npm run build:3d
 tests/engine.test.js   ทดสอบตรรกะ: node tests/engine.test.js
 tests/compare.test.js  ทดสอบโหมดเปรียบเทียบ: node tests/compare.test.js
-tests/embed-test.html  หน้าจำลอง MLM ฝังเกมผ่าน iframe
 tests/art-preview.html ดูภาพ SVG ทั้งหมด (ภาพสี/ภาพเงา)
 tools/build-single.js  รวมเป็นไฟล์เดียว
 ```
@@ -43,24 +42,6 @@ tools/build-single.js  รวมเป็นไฟล์เดียว
 - `funcKeywords.min` – ต้องโดนอย่างน้อยกี่กลุ่ม, `must` – กลุ่มที่ต้องโดนเสมอ (เช่น กอลจิบอดีต้องพูดถึง "บรรจุ/ดัดแปลง/คัดแยก")
 
 หลังแก้ ให้รัน `node tests/engine.test.js` (มีการตรวจว่าคำอธิบายหน้าที่ของแต่ละชิ้นผ่านคำสำคัญของตัวเอง)
-
-## เชื่อมกับ MLM
-ตั้งค่าใน `index.html`:
-```js
-window.CELL_MYSTERY_CONFIG = { resultEndpoint: '', parentOrigin: '*' };
-```
-- **iframe + postMessage** – เกมส่ง `{ source: 'cell-mystery', type, payload }` ไปยังหน้าแม่
-  - `cell-mystery:ready` เมื่อโหลดเสร็จ
-  - `cell-mystery:start` เมื่อเริ่มเกม
-  - `cell-mystery:question` เมื่อจบแต่ละข้อ
-  - `cell-mystery:complete` เมื่อจบเกม (payload = ผลลัพธ์เต็ม)
-  - `cell-mystery:practice` เมื่อทำนอกรอบจบแต่ละครั้ง (payload = ผลลัพธ์เต็มที่อัปเดตแล้ว)
-  - `cell-mystery:result` ตอบกลับคำขอผลลัพธ์
-- หน้าแม่สั่งเกมได้: `{ type: 'cell-mystery:start', cellType: 'plant' }` และ `{ type: 'cell-mystery:get-result' }`
-- **API** – ใส่ `resultEndpoint` แล้วเกมจะ `POST` ผลลัพธ์ JSON ไปที่ URL นั้นเมื่อจบเกม
-- ควรตั้ง `parentOrigin` เป็น origin จริงของ MLM เมื่อใช้งานจริง (ไม่ใช่ `'*'`) เพื่อไม่ให้ผลคะแนนถูกส่งไปหน้าอื่น
-
-ผลลัพธ์ (`schema: cell-mystery/result@1`) มี: คะแนนรวม/เปอร์เซ็นต์, จำนวนข้อที่ผ่าน, จำนวนครั้งที่ผิด, และผลรายข้อ (คำตอบที่กรอกทุกครั้ง, ช่องที่ผิด, เฉลย, การทำนอกรอบ)
 
 ## กติกา (สรุป)
 - รอบเดียว ไม่แบ่งระดับ: ถามครบทุกชิ้นของเซลล์ (พืช 10, สัตว์ 7) ไม่จับเวลา
@@ -105,5 +86,4 @@ window.CELL_MYSTERY_CONFIG = { resultEndpoint: '', parentOrigin: '*' };
 
 - ทุกข้อแสดงคำอธิบาย (💡) หลังตอบ หน้าผลสรุปมีตารางสรุปความแตกต่างและผลรายข้อ
 - แก้หรือเพิ่มข้อคำถามได้ที่ `js/compare.js` (`ITEMS`, `TF`, `PICK`, `TABLE`)
-- ผลลัพธ์ส่ง MLM ด้วย `schema: cell-mystery/compare-result@1` สั่งเริ่มจาก MLM ได้ด้วย `{ type: 'cell-mystery:start', cellType: 'compare' }`
 - ไอคอนเซนทริโอล (`img/3d/animal-centriole.webp`) เรนเดอร์จากโมเดลเซลล์สัตว์

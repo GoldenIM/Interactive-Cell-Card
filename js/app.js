@@ -7,7 +7,6 @@
   var E = window.CellEngine;
   var engine = new E.Engine(window.CELL_DATA);
   var LV = E.LEVELS, FL = E.FIELD_LABELS, CL = E.CELL_LABELS;
-  var CFG = window.CELL_MYSTERY_CONFIG || {};
   
   var state = {
     cell: 'plant', level: E.DEFAULT_LEVEL,
@@ -53,21 +52,6 @@
           t += s[1] * 0.9;
         });
       } catch (e) { /* ignore */ }
-    }
-  };
-
-  /* ---------------- MLM bridge ---------------- */
-  var Bridge = {
-    origin: CFG.parentOrigin || '*',
-    embedded: window.parent !== window,
-    post: function (type, payload) {
-      var msg = { source: 'cell-mystery', type: 'cell-mystery:' + type, payload: payload };
-      if (this.embedded) { try { window.parent.postMessage(msg, this.origin); } catch (e) { /* ignore */ } }
-      try { window.dispatchEvent(new CustomEvent('cellmystery', { detail: msg })); } catch (e) { /* ignore */ }
-      if (type === 'complete' && CFG.resultEndpoint) {
-        fetch(CFG.resultEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-          .catch(function () { /* ignore */ });
-      }
     }
   };
 
@@ -269,7 +253,6 @@
     show('game');
     renderGame();
     Sound.play('open');
-    Bridge.post('start', { gameId: state.game.id, cellType: cell, level: level, questionCount: state.game.questions.length });
   }
 
   function renderGame() {
@@ -856,12 +839,6 @@
     m.phase = 'done';
     renderDone(false);
     renderTiles();
-    if (m.practice) {
-      Bridge.post('practice', engine.result(g));
-    } else {
-      var q = g.questions[m.qi];
-      Bridge.post('question', { gameId: g.id, label: q.label, organelleId: q.organelleId, score: q.score, passed: q.passed, timeMs: LV[g.level].timed ? q.timeMs : null });
-    }
   }
 
   function confettiHtml() {
@@ -915,7 +892,6 @@
     var allDone = g.finished && state.mode === 'play' && !g._announced;
     if (allDone) {
       g._announced = true;
-      Bridge.post('complete', engine.result(g));
       setTimeout(announceFinish, reveal ? 1700 : 300);
     }
   }
@@ -1082,7 +1058,6 @@
     state.cmp = CC.newCompare(); state.cmpFb = null;
     show('game'); renderCompare();
     Sound.play('open');
-    Bridge.post('start', { gameId: state.cmp.id, mode: 'compare', questionCount: CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick });
   }
 
   function cmpIcon(name) { return '<img class="cmp-ico" src="' + imgUrl(name) + '" alt="" draggable="false" onerror="this.remove()">'; }
@@ -1163,7 +1138,6 @@
     state.cmpFb = res.result === 'wrong' ? null : { i: i, ok: res.result === 'correct', answer: res.answer || shown, why: res.why };
     renderCompare();
     if (res.result !== 'correct') { var t = $('#screen-game .cmp-bins, #screen-game .drop-slot'); if (t) t.classList.add('shake'); }
-    if (res.gameFinished) Bridge.post('complete', CC.result(c));
   }
 
   // ลากวางแบบใช้ซ้ำได้ (เมาส์/นิ้ว) + แตะการ์ดแล้วแตะช่อง
@@ -1227,7 +1201,6 @@
     $('#btn-again').addEventListener('click', startCompare);
     $('#btn-home').addEventListener('click', function () { renderHome(); show('home'); });
     $('#btn-json').addEventListener('click', downloadJson);
-    Bridge.post('result', r);
     Sound.play(stars >= 2 ? 'win' : 'ok');
   }
 
@@ -1250,17 +1223,7 @@
     }, 200);
   });
 
-  window.addEventListener('message', function (e) {
-    if (Bridge.origin !== '*' && e.origin !== Bridge.origin) return;
-    var d = e.data || {};
-    if (d.type === 'cell-mystery:start') { if (d.cellType === 'compare' || d.mode === 'compare') startCompare(); else startGame(d.cellType || state.cell, d.level || state.level); }
-    else if (d.type === 'cell-mystery:get-result') {
-      if (state.mode === 'compare' && state.cmp) Bridge.post('result', CC.result(state.cmp));
-      else if (state.game) Bridge.post('result', engine.result(state.game));
-    }
-  });
-
-  // API สำหรับหน้าเว็บที่ฝังเกม / ทดสอบ
+  // ใช้ทดสอบเกมจากคอนโซลของเบราว์เซอร์
   window.CellMystery = {
     start: startGame,
     startCompare: startCompare,
@@ -1277,5 +1240,4 @@
   renderHome();
   if (params.get('autostart') === '1') { if (state.cell === 'compare') startCompare(); else startGame(state.cell, state.level); }
   else show('home');
-  Bridge.post('ready', { version: window.CELL_DATA.version });
 })();
