@@ -236,7 +236,7 @@
       '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
 
       '<details class="panel howto"><summary>วิธีเล่น</summary><ol>' +
-      '<li>แตะป้ายหมายเลข แล้วขูดการ์ดเพื่อดูภาพชิ้นส่วน</li>' +
+      '<li>แตะป้ายหมายเลขเพื่อเปิดการ์ดดูภาพชิ้นส่วน</li>' +
       '<li>ลากการ์ดชื่อ แล้วลากการ์ดหน้าที่มาวางในช่อง หรือแตะการ์ดแล้วแตะช่องก็ได้ ช่องละตอบได้ 3 ครั้ง</li>' +
       '<li>ช่องหน้าที่เล่น 🎮 ภารกิจแทนการ์ดได้</li>' +
       '<li>ได้ 1 หรือ 2 คะแนนถือว่าผ่าน ชิ้นส่วนในเซลล์จะเปลี่ยนจากเงาเป็นสี</li>' +
@@ -725,7 +725,6 @@
     var key = c.dataset.key, cid = c.dataset.card;
     var item = deckFor(key).filter(function (x) { return x.card === cid; })[0]; if (!item) return;
     var a = {}; a[key] = { card: item.card, text: item.text };
-    m.revealed = true;
     var res = m.practice ? engine.submitPractice(g, m.qi, a, Date.now()) : engine.submit(g, m.qi, a, Date.now());
     afterSubmit(res);
   }
@@ -744,12 +743,10 @@
   function renderQuestion() {
     var m = state.modal, g = state.game, q = g.questions[m.qi], o = org(q.organelleId), lv = LV[g.level];
     var fields = currentFields(), keys = lv.fields.map(function (f) { return f.key; }), at = Math.max(0, keys.indexOf(m.field)), key = keys[at];
-    if (key === 'func') m.revealed = true;   // รู้ชื่อแล้ว ไม่ต้องขูดซ้ำเมื่อกลับมาทำต่อ
     var steps = keys.map(function (k, i) { return '<span class="q-step' + (i === at ? ' on' : '') + '">' + (i + 1) + ' ' + (k === 'func' ? 'หน้าที่' : 'ชื่อ') + '</span>'; }).join('');
     $('#modal-card').innerHTML = modalHead(key === 'func' ? esc(o.nameTh) + ' ทำหน้าที่อะไร' : 'ส่วนนี้ชื่ออะไร') +
       '<div class="m-body">' +
       '<div class="q-visual"><div class="q-steps">' + steps + '</div><div class="sil-box">' + Art.icon(o.id, 'color') + '</div>' +
-      '<button type="button" class="btn ghost" id="q-reveal" hidden>เผยภาพเลย</button>' +
       (key === 'func' && fields[key].status === 'open' && window.MiniGame && MiniGame.has(o.id) ? '<button type="button" class="btn ghost" id="mg-start">🎮 เล่นภารกิจแทน</button>' : '') + '</div>' +
       '<form class="q-form" id="q-form" autocomplete="off" novalidate>' + fieldHtml(fields[key], o, at === keys.length - 1) + '</form></div>';
     bindModalCommon();
@@ -762,7 +759,6 @@
       if (m.field) { renderQuestion(); focusFirstOpen(); } else finishQuestion();
     });
     showPart3D($('.sil-box'), o.id);
-    initScratch();
   }
   // โมเดล 3 มิติของชิ้นนี้ในกรอบ ลากหมุนได้ (ระหว่างโหลดหรือเครื่องไม่มี WebGL จะเห็นภาพนิ่งแทน)
   function showPart3D(box, id) {
@@ -775,7 +771,6 @@
     var m = state.modal, g = state.game, q = g.questions[m.qi], o = org(q.organelleId);
     var f = currentFields().func;
     var run = m.practice;
-    m.revealed = true;
     Sound.play('open');
     MiniGame.run($('#modal-card'), o, {
       lives: E.MAX_TRIES - f.wrongs,
@@ -788,64 +783,6 @@
       }
     });
     bindModalCommon();
-  }
-
-  // หน้าการ์ดขูด: เลนส์กล้องจุลทรรศน์บนพื้นฟ้าสว่าง
-  function drawCover(x, S) {
-    var g = x.createLinearGradient(0, 0, S * .4, S);
-    g.addColorStop(0, '#d9f2ff'); g.addColorStop(.55, '#a8deff'); g.addColorStop(1, '#7cc8fa');
-    x.fillStyle = g; x.fillRect(0, 0, S, S);
-    // เลนส์
-    x.save(); x.shadowColor = 'rgba(20,90,150,.28)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
-    x.beginPath(); x.arc(150, 126, 90, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
-    g = x.createRadialGradient(130, 98, 10, 150, 126, 78);
-    g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#cdeaff');
-    x.beginPath(); x.arc(150, 126, 77, 0, 7); x.fillStyle = g; x.fill();
-    x.beginPath(); x.arc(150, 126, 66, Math.PI * 1.08, Math.PI * 1.42); x.lineWidth = 8; x.lineCap = 'round'; x.strokeStyle = '#fff'; x.stroke();
-    g = x.createLinearGradient(0, 70, 0, 180); g.addColorStop(0, '#2f9bf0'); g.addColorStop(1, '#1268b8');
-    x.fillStyle = g; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = '600 124px Mitr, sans-serif'; x.fillText('?', 150, 170);
-    function star(cx, cy, r, col) { x.beginPath(); for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2 - Math.PI / 2, b = a + Math.PI / 2; if (!i) x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + Math.cos(b) * r, cy + Math.sin(b) * r); } x.fillStyle = col; x.fill(); }
-    star(252, 36, 15, '#ffc93c'); star(32, 92, 11, '#fff'); star(268, 166, 12, '#fff'); star(42, 204, 13, '#ffc93c');
-  }
-
-  /* ---------- ขูดเผยภาพ (เฉพาะตอนไม่จับเวลา: Easy / Medium / ทำนอกรอบ) ---------- */
-  function initScratch() {
-    var m = state.modal, g = state.game;
-    if (!m || m.revealed) return;
-    if (LV[g.level].timed && !m.practice) return;          // Hard รอบจริงเวลาเดิน ไม่ขูด
-    var box = $('.sil-box'); if (!box || $('.scratch', box)) return;
-    var S = 300, Q = 2, c = document.createElement('canvas');   // Q = ความละเอียดเผื่อจอโปรเจกเตอร์
-    c.width = c.height = S * Q; c.className = 'scratch'; box.appendChild(c);
-    var ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.scale(Q, Q); drawCover(ctx, S);
-    var tip = document.createElement('div'); tip.className = 'scratch-tip';
-    tip.textContent = 'ขูดเพื่อดูภาพ';
-    box.appendChild(tip);
-    var rb = $('#q-reveal');
-    function reveal() {
-      if (m.revealed) return; m.revealed = true;
-      c.classList.add('gone'); tip.classList.add('gone'); if (rb) rb.hidden = true;
-      setTimeout(function () { c.remove(); tip.remove(); }, 600);
-      Sound.play('ok');
-    }
-    if (rb) { rb.hidden = false; rb.addEventListener('click', reveal); }
-    var down = false, last = null, n = 0;
-    function pt(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S]; }
-    c.addEventListener('pointerdown', function (e) { down = true; tip.classList.add('gone'); last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) { /* */ } e.preventDefault(); scratch(e); });
-    c.addEventListener('pointermove', function (e) { if (down) scratch(e); });
-    c.addEventListener('pointerup', function () { down = false; last = null; check(); });
-    c.addEventListener('pointercancel', function () { down = false; last = null; });
-    function scratch(e) {
-      var p = pt(e);
-      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 44;
-      ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0] + .01, p[1]); ctx.stroke(); last = p;
-      if (++n % 8 === 0) check();
-    }
-    function check() {
-      var d = ctx.getImageData(0, 0, S * Q, S * Q).data, clear = 0, tot = 0;
-      for (var k = 3; k < d.length; k += 260) { tot++; if (d[k] < 40) clear++; }
-      if (clear / tot > 0.42) reveal();
-    }
   }
 
   function bindModalCommon() {
@@ -1123,10 +1060,10 @@
     if (T === 'sort') {
       body = '<div class="cmp-play"><' + (open ? 'button type="button" class="cmp-card item" data-i="' + i + '"' : 'div class="cmp-card item placed"') + '>' + cmpIcon(d.icon) + '<span>' + esc(d.name) + '</span></' + (open ? 'button' : 'div') + '>' +
         '<div>' + ask('พบในเซลล์แบบไหน') + (open ? '<div class="cmp-bins">' + ['plant', 'both', 'animal'].map(function (b) {
-          return bin(b, CC.BINS[b].label, '<span class="bin-imgs">' + (b === 'both' ? cellImg('plant') + cellImg('animal') : cellImg(b)) + '</span>');
+          return bin(b, CC.BINS[b].label, '');
         }).join('') + '</div>' : answer + msg) + '</div></div>';
     } else if (T === 'tf') {
-      body = ask('จริงหรือไม่จริง') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
+      body = (open ? ask('จริงหรือไม่จริง') : '') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
         (open ? '<div class="cmp-tf">' + bin('true', 'จริง', '<i class="mk ok">✓</i>') + bin('false', 'ไม่จริง', '<i class="mk no">✕</i>') + '</div>' : answer + msg);
     } else {
       body = ask(esc(d.q)) + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">วางการ์ดคำตอบที่นี่</button><div class="card-bank">' + it.order.map(function (v) {

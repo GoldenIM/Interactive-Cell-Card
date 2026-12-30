@@ -25,7 +25,7 @@ html, body { margin: 0; min-height: 100%; }
 body { font: 400 1.25rem/1.35 var(--font-display); color: var(--ink); background: var(--sky); color-scheme: light; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; border: 0; }
 h1, h2, h3, h4, p { margin: 0; font-weight: 500; line-height: 1.25; }
-b { font-weight: 600; }
+b { font-weight: 500; }
 [hidden] { display: none !important; }
 :focus-visible { outline: .18rem solid var(--ink); outline-offset: .12rem; }
 .bg-bubbles { display: none; }
@@ -49,7 +49,7 @@ b { font-weight: 600; }
 .btn.sm { font-size: 1.25rem; padding: .25rem .6rem; min-height: 44px; border-radius: .7rem; background: var(--sky); box-shadow: none; margin: 0; }
 .btn.sm:hover { background: var(--hover); }
 .icon-btn { min-width: 44px; }
-.chip { display: inline-block; padding: .1rem .8rem; border-radius: 99px; background: var(--sky); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
+.chip { display: inline-block; padding: .1rem .8rem; border-radius: 99px; background: var(--sky); font-size: 1.3rem; font-weight: 400; white-space: nowrap; }
 .chip.practice { background: var(--sun); }
 .panel { background: #fff; border-radius: 1.2rem; }
 
@@ -80,7 +80,7 @@ b { font-weight: 600; }
 @keyframes pickRing { from { opacity: .7; } to { transform: scale(1.09); opacity: 0; } }
 @keyframes pickSpark { from { transform: rotate(var(--a)) translateX(1rem); opacity: 1; } 70% { opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--d)) scale(.3); opacity: 0; } }
 .pick h2 { font-size: 1.7rem; }
-.pick .meta { font-size: 1.25rem; }
+.pick .meta { font-size: 1.35rem; }
 .thumb { height: 11rem; display: flex; align-items: center; justify-content: center; }
 .thumb .cell-img { width: 100%; height: 100%; object-fit: contain; }
 .thumb.duo .cell-img { width: 50%; }
@@ -96,7 +96,7 @@ b { font-weight: 600; }
 .hud { display: flex; align-items: center; gap: .5rem; padding: .45rem .7rem; margin-bottom: .7rem; }
 .hud .grow { flex: 1; display: flex; align-items: center; gap: .6rem; }
 .hud .where { font-size: 1.4rem; white-space: nowrap; }
-.hud .stat { font-size: 1.25rem; font-weight: 500; white-space: nowrap; padding: .25rem .5rem; }
+.hud .stat { font-size: 1.35rem; font-weight: 400; white-space: nowrap; padding: .25rem .5rem; }
 .hud .btn-wrong { cursor: pointer; background: var(--sky); border-radius: .7rem; min-height: 44px; padding: .25rem .8rem; }
 .hud .btn-wrong:hover { background: var(--hover); }
 .hud .stat.bump { animation: bump .5s; }
@@ -185,8 +185,8 @@ b { font-weight: 600; }
 .m-head h2 { flex: 1; font-size: 1.95rem; }
 .m-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.2rem; padding: .9rem 1.1rem 1rem; align-items: center; }
 .q-visual { display: grid; gap: .7rem; justify-items: center; }
-.q-steps { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
-.q-step { padding: .1rem .9rem; border-radius: 99px; background: #fff; border: .13rem solid var(--line); font-size: 1.25rem; font-weight: 500; }
+.q-steps { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.q-step { padding: .15rem 1rem; border-radius: 99px; background: #fff; border: .13rem solid var(--line); font-size: 1.3rem; font-weight: 400; }
 .q-step.on { background: var(--sun); border-color: var(--sun); }
 .sil-box, .big-icon { position: relative; width: 100%; aspect-ratio: 1; border-radius: 1.2rem; overflow: hidden; background: radial-gradient(circle at 50% 42%, #fff 30%, #e6f5ff); }
 .sil-box .org-icon, .big-icon .org-icon { width: 100%; height: 100%; display: block; }
@@ -194,13 +194,8 @@ b { font-weight: 600; }
 .part-canvas:active { cursor: grabbing; }
 .has3d > .org-icon { visibility: hidden; }
 .has3d .confetti { z-index: 2; }
-.sil-box { container-type: inline-size; }
-.sil-box .scratch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; cursor: grab; touch-action: none; transition: opacity .5s; }
-.sil-box .scratch.gone { opacity: 0; pointer-events: none; }
-.scratch-tip { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); z-index: 4; color: var(--ink); font-size: min(1.8rem, 11cqw); font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none; transition: opacity .25s; }
-.scratch-tip.gone { opacity: 0; }
-.field { display: grid; gap: .7rem; justify-items: start; }
-.drop-slot { width: 100%; display: flex; align-items: center; min-height: 3.7rem; padding: .4rem 1rem; border: .16rem dashed var(--blue); border-radius: .9rem; background: #fff; font-size: 1.95rem; font-weight: 500; line-height: 1.3; text-align: start; cursor: pointer; }
+.field { display: grid; gap: 1rem; justify-items: start; }
+.drop-slot { width: 100%; display: flex; align-items: center; min-height: 3.5rem; padding: .35rem 1.2rem; border: .16rem dashed var(--blue); border-radius: .9rem; background: #fff; font-size: 1.85rem; font-weight: 400; line-height: 1.35; text-align: start; cursor: pointer; }
 .drop-slot.filled { cursor: default; border-style: solid; }
 .drop-slot.ok { border-color: var(--ok); background: var(--ok-bg); }
 .drop-slot.failed { border-color: var(--no); background: var(--no-bg); }
@@ -208,19 +203,22 @@ b { font-weight: 600; }
 .drop-slot.over, .cmp-bin.over { background: #ffeb99; border-color: var(--ok); }
 .shake { animation: shake .45s; }
 @keyframes shake { 20%, 60% { transform: translateX(-.5rem); } 40%, 80% { transform: translateX(.5rem); } }
-.card-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; width: 100%; }
-.ans-card, .cmp-card { background: #fff; border: .16rem solid #fff; border-radius: .9rem; padding: .35rem .5rem; min-height: 5rem; font-size: 1.95rem; font-weight: 500; line-height: 1.28; text-align: center; text-wrap: balance; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 .22rem 0 var(--line); }
+.card-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; width: 100%; }
+.ans-card, .cmp-card { background: #fff; border: .16rem solid #fff; border-radius: .9rem; padding: .4rem .8rem; min-height: 4.4rem; font-size: 1.9rem; font-weight: 400; line-height: 1.4; text-align: center; text-wrap: balance; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 .22rem 0 var(--line); }
 .ans-card:hover, .cmp-card:hover { background: var(--hover); }
 .ans-card.picked, .cmp-card.picked { border-color: var(--aqua); background: #eefcff; }
 .ans-card.dragging, .cmp-card.dragging { opacity: .35; }
 .ans-card.used, .cmp-card[disabled], .cmp-bin.x { background: #d3e4ef; border-color: #d3e4ef; text-decoration: line-through; cursor: not-allowed; box-shadow: none; }
 .ans-card.ghost, .cmp-card.ghost { position: fixed; z-index: 1000; pointer-events: none; margin: 0; cursor: grabbing; transform: rotate(-2deg); border-color: var(--aqua); }
-.field-msg { font-size: 1.5rem; min-height: 2rem; line-height: 1.35; }
+.field-msg { font-size: 1.55rem; min-height: 2rem; line-height: 1.45; }
 .good { color: var(--ok); } .bad { color: var(--no); }
-p.func { font-family: var(--font-body); font-size: 1.45rem; font-weight: 400; line-height: 1.35; }
+p.func { font-family: var(--font-body); font-size: 1.6rem; font-weight: 400; line-height: 1.45; }
 .q-form .btn { font-size: 1.4rem; } .q-form .btn.big { font-size: 1.7rem; }
 /* ผลของการ์ด */
-.q-sum { display: grid; gap: .6rem; }
+.q-sum { display: grid; gap: .5rem; }
+.q-sum p.func { font-size: 1.5rem; line-height: 1.35; }
+.q-form .field { gap: .8rem; }
+.q-form .field-msg { line-height: 1.35; }
 .got { display: flex; align-items: center; gap: .8rem; }
 .got .flask { width: 5.4rem; height: 5.4rem; flex: none; }
 .got h3 { font-size: 1.95rem; } .got span { font-size: 1.7rem; font-weight: 600; }
@@ -255,7 +253,7 @@ p.func { font-family: var(--font-body); font-size: 1.45rem; font-weight: 400; li
 .mg-out { display: flex; align-items: center; gap: .8rem; background: var(--ok-bg); border-radius: 1rem; padding: .5rem 1rem; font-size: 1.45rem; line-height: 1.3; }
 .mg-out .oe { font-size: 2.6rem; }
 .mg-tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-.mg-chip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; align-items: center; gap: .5rem; min-height: 3.6rem; padding: .3rem .7rem; border-radius: .9rem; background: #fff; font-size: 1.45rem; font-weight: 500; line-height: 1.2; text-align: start; border: .16rem solid #fff; box-shadow: 0 .22rem 0 var(--line); }
+.mg-chip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; align-items: center; gap: .5rem; min-height: 3.6rem; padding: .3rem .7rem; border-radius: .9rem; background: #fff; font-size: 1.5rem; font-weight: 400; line-height: 1.25; text-align: start; border: .16rem solid #fff; box-shadow: 0 .22rem 0 var(--line); }
 .mg-chip:hover { background: var(--hover); }
 .mg-chip .e { font-size: 2rem; line-height: 1; }
 .mg-chip.sel { border-color: var(--aqua); background: #eefcff; }
@@ -265,7 +263,7 @@ p.func { font-family: var(--font-body); font-size: 1.45rem; font-weight: 400; li
 .mg-chip.ghost { position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -60%) rotate(-3deg); border-color: var(--aqua); }
 .mg-foot { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .mg-foot .btn.sm { background: #fff; }
-.mg-msg { flex: 1 1 14rem; font-size: 1.35rem; line-height: 1.3; font-weight: 500; }
+.mg-msg { flex: 1 1 14rem; font-size: 1.4rem; line-height: 1.35; font-weight: 400; }
 
 /* ---------- กล่องข้อความ ---------- */
 .popup-card { width: min(34rem, 100%); max-height: calc(100dvh - 1.2rem); overflow: auto; border-radius: 1.4rem; padding: 1rem 1.3rem; background: #fff; text-align: center; font-size: 1.45rem; animation: cardIn .3s ease both; }
@@ -317,33 +315,33 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
 .cell-img { display: block; -webkit-user-drag: none; user-select: none; }
 
 /* ---------- เปรียบเทียบเซลล์ ---------- */
-.cmp { display: grid; gap: .6rem; justify-items: start; }
+.cmp { display: grid; gap: 1rem; justify-items: start; }
 .cmp > .q-steps { justify-content: flex-start; }
-.cmp h2 { font-size: 1.95rem; }
+.cmp h2 { font-size: 1.85rem; line-height: 1.5; }
+.round-pick h2 { font-weight: 400; }
 .cmp .field-msg:empty { display: none; }
 .cmp .ask-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.2rem; }
 .cmp .ask-line .field-msg { min-height: 0; }
-.cmp p.func { font-size: 1.55rem; }
-.cmp-play p.func { font-size: 1.45rem; }
+.cmp p.func { font-size: 1.7rem; }
+.cmp-play p.func { font-size: 1.6rem; }
 .cmp-after { display: flex; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; }
 .cmp-after .btn { flex: none; }
-.cmp-play .cmp-after { display: grid; justify-items: start; gap: .6rem; }
-.cmp-play { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 1.2rem; align-items: center; width: 100%; }
-.cmp-play > div:last-child { display: grid; gap: .7rem; justify-items: start; }
+.round-tf .cmp-after p.func { font-size: 1.6rem; line-height: 1.35; }
+.cmp-play .cmp-after { display: grid; justify-items: start; gap: .3rem; }
+.cmp-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; width: 100%; }
+.cmp-play > div:last-child { display: grid; gap: 1rem; justify-items: start; }
 .cmp-card.item { display: grid; justify-items: center; gap: .4rem; padding: .9rem; border-radius: 1.2rem; width: 100%; }
 .cmp-card.item .cmp-ico { width: 12rem; max-width: 100%; height: 12rem; object-fit: contain; }
 .cmp-card.item.ghost { width: 14rem !important; } .cmp-card.item.ghost .cmp-ico { height: 8rem; }
+.round-tf .cmp-card.placed { padding-block: .7rem; }
 .cmp-card.placed { cursor: default; box-shadow: none; } .cmp-card.placed:hover { background: #fff; }
-.cmp-card.big { width: 100%; padding: 1.2rem; font-size: 2.2rem; }
-.cmp-bins { display: grid; gap: .7rem; width: 100%; }
+.cmp-card.big { width: 100%; padding: 1.5rem 1.2rem; font-size: 2.1rem; }
+.cmp-bins { display: grid; gap: 1rem; width: 100%; }
 .cmp-bin { cursor: pointer; background: #fff; border: .16rem dashed var(--blue); border-radius: 1rem; }
-.cmp-bins .cmp-bin { display: grid; grid-template-columns: 9rem 1fr; align-items: center; gap: 1rem; padding: .3rem 1rem; font-size: 1.95rem; text-align: start; min-height: 5.1rem; }
+.cmp-bins .cmp-bin { display: flex; align-items: center; justify-content: center; padding: .4rem 1rem; font-size: 1.95rem; min-height: 4.7rem; }
 .cmp-bin:not(.x):hover { background: var(--hover); }
-.cmp-bin b { font-weight: 500; }
-.bin-imgs { display: flex; justify-content: center; }
-.bin-imgs .cell-img { height: 4.8rem; width: auto; max-width: 100%; object-fit: contain; }
-.bin-both .cell-img { max-width: 50%; }
-.cmp-tf { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; width: 100%; }
+.cmp-bin b { font-weight: 400; }
+.cmp-tf { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; width: 100%; }
 .cmp-tf .cmp-bin { min-height: 7rem; font-size: 2.4rem; display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .mk { font-style: normal; font-weight: 600; font-size: 3.6rem; line-height: 1; } .mk.ok { color: var(--ok); } .mk.no { color: var(--no); }
 .cmp-table { width: 100%; border-collapse: collapse; font-size: 1.4rem; line-height: 1.3; }
@@ -360,10 +358,10 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .m-head h2, .cmp h2, .drop-slot, .got h3 { font-size: 1.45rem; }
   .q-visual .sil-box, .q-visual .big-icon { width: 11rem; }
-  .ans-card, .cmp-card { font-size: 1.25rem; min-height: 4rem; }
+  .hud .stat { font-size: 1.2rem; padding-inline: .3rem; } .hud .btn-wrong { padding-inline: .6rem; }
+  .ans-card, .cmp-card { font-size: 1.35rem; min-height: 4rem; padding-inline: .4rem; }
   .cmp-card.big { font-size: 1.6rem; } .cmp-card.item .cmp-ico { width: 8rem; height: 8rem; }
-  .cmp-bins .cmp-bin { grid-template-columns: 6rem 1fr; font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; } .bin-imgs .cell-img { height: 3.4rem; }
-  .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
+  .cmp-bins .cmp-bin { font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; }   .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
   .mg-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mg-chip { font-size: 1.15rem; } .mg-stage { flex-wrap: wrap; }
   .cmp-after { display: grid; justify-items: start; }
   .lens-glass { width: 8rem; height: 8rem; }
@@ -1670,7 +1668,7 @@ window.CELL_DATA = {
         say('🎉 สำเร็จ!' + (mistakes ? ' (พลาด ' + mistakes + ' ครั้ง)' : ' ไม่พลาดเลย!'), 'good');
       } else {
         target.classList.add('fail');
-        say('😵 หมดโอกาสแล้ว — ช่อง "หน้าที่" ถูกล็อกพร้อมเฉลย', 'bad');
+        say('หมดโอกาสแล้ว ไปดูเฉลยกัน', 'bad');
       }
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn big ' + (ok ? 'ok' : 'accent'); b.id = 'mg-done';
@@ -6445,7 +6443,7 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
 
       '<details class="panel howto"><summary>วิธีเล่น</summary><ol>' +
-      '<li>แตะป้ายหมายเลข แล้วขูดการ์ดเพื่อดูภาพชิ้นส่วน</li>' +
+      '<li>แตะป้ายหมายเลขเพื่อเปิดการ์ดดูภาพชิ้นส่วน</li>' +
       '<li>ลากการ์ดชื่อ แล้วลากการ์ดหน้าที่มาวางในช่อง หรือแตะการ์ดแล้วแตะช่องก็ได้ ช่องละตอบได้ 3 ครั้ง</li>' +
       '<li>ช่องหน้าที่เล่น 🎮 ภารกิจแทนการ์ดได้</li>' +
       '<li>ได้ 1 หรือ 2 คะแนนถือว่าผ่าน ชิ้นส่วนในเซลล์จะเปลี่ยนจากเงาเป็นสี</li>' +
@@ -6934,7 +6932,6 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
     var key = c.dataset.key, cid = c.dataset.card;
     var item = deckFor(key).filter(function (x) { return x.card === cid; })[0]; if (!item) return;
     var a = {}; a[key] = { card: item.card, text: item.text };
-    m.revealed = true;
     var res = m.practice ? engine.submitPractice(g, m.qi, a, Date.now()) : engine.submit(g, m.qi, a, Date.now());
     afterSubmit(res);
   }
@@ -6953,12 +6950,10 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
   function renderQuestion() {
     var m = state.modal, g = state.game, q = g.questions[m.qi], o = org(q.organelleId), lv = LV[g.level];
     var fields = currentFields(), keys = lv.fields.map(function (f) { return f.key; }), at = Math.max(0, keys.indexOf(m.field)), key = keys[at];
-    if (key === 'func') m.revealed = true;   // รู้ชื่อแล้ว ไม่ต้องขูดซ้ำเมื่อกลับมาทำต่อ
     var steps = keys.map(function (k, i) { return '<span class="q-step' + (i === at ? ' on' : '') + '">' + (i + 1) + ' ' + (k === 'func' ? 'หน้าที่' : 'ชื่อ') + '</span>'; }).join('');
     $('#modal-card').innerHTML = modalHead(key === 'func' ? esc(o.nameTh) + ' ทำหน้าที่อะไร' : 'ส่วนนี้ชื่ออะไร') +
       '<div class="m-body">' +
       '<div class="q-visual"><div class="q-steps">' + steps + '</div><div class="sil-box">' + Art.icon(o.id, 'color') + '</div>' +
-      '<button type="button" class="btn ghost" id="q-reveal" hidden>เผยภาพเลย</button>' +
       (key === 'func' && fields[key].status === 'open' && window.MiniGame && MiniGame.has(o.id) ? '<button type="button" class="btn ghost" id="mg-start">🎮 เล่นภารกิจแทน</button>' : '') + '</div>' +
       '<form class="q-form" id="q-form" autocomplete="off" novalidate>' + fieldHtml(fields[key], o, at === keys.length - 1) + '</form></div>';
     bindModalCommon();
@@ -6971,7 +6966,6 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       if (m.field) { renderQuestion(); focusFirstOpen(); } else finishQuestion();
     });
     showPart3D($('.sil-box'), o.id);
-    initScratch();
   }
   // โมเดล 3 มิติของชิ้นนี้ในกรอบ ลากหมุนได้ (ระหว่างโหลดหรือเครื่องไม่มี WebGL จะเห็นภาพนิ่งแทน)
   function showPart3D(box, id) {
@@ -6984,7 +6978,6 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
     var m = state.modal, g = state.game, q = g.questions[m.qi], o = org(q.organelleId);
     var f = currentFields().func;
     var run = m.practice;
-    m.revealed = true;
     Sound.play('open');
     MiniGame.run($('#modal-card'), o, {
       lives: E.MAX_TRIES - f.wrongs,
@@ -6997,64 +6990,6 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       }
     });
     bindModalCommon();
-  }
-
-  // หน้าการ์ดขูด: เลนส์กล้องจุลทรรศน์บนพื้นฟ้าสว่าง
-  function drawCover(x, S) {
-    var g = x.createLinearGradient(0, 0, S * .4, S);
-    g.addColorStop(0, '#d9f2ff'); g.addColorStop(.55, '#a8deff'); g.addColorStop(1, '#7cc8fa');
-    x.fillStyle = g; x.fillRect(0, 0, S, S);
-    // เลนส์
-    x.save(); x.shadowColor = 'rgba(20,90,150,.28)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
-    x.beginPath(); x.arc(150, 126, 90, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
-    g = x.createRadialGradient(130, 98, 10, 150, 126, 78);
-    g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#cdeaff');
-    x.beginPath(); x.arc(150, 126, 77, 0, 7); x.fillStyle = g; x.fill();
-    x.beginPath(); x.arc(150, 126, 66, Math.PI * 1.08, Math.PI * 1.42); x.lineWidth = 8; x.lineCap = 'round'; x.strokeStyle = '#fff'; x.stroke();
-    g = x.createLinearGradient(0, 70, 0, 180); g.addColorStop(0, '#2f9bf0'); g.addColorStop(1, '#1268b8');
-    x.fillStyle = g; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = '600 124px Mitr, sans-serif'; x.fillText('?', 150, 170);
-    function star(cx, cy, r, col) { x.beginPath(); for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2 - Math.PI / 2, b = a + Math.PI / 2; if (!i) x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + Math.cos(b) * r, cy + Math.sin(b) * r); } x.fillStyle = col; x.fill(); }
-    star(252, 36, 15, '#ffc93c'); star(32, 92, 11, '#fff'); star(268, 166, 12, '#fff'); star(42, 204, 13, '#ffc93c');
-  }
-
-  /* ---------- ขูดเผยภาพ (เฉพาะตอนไม่จับเวลา: Easy / Medium / ทำนอกรอบ) ---------- */
-  function initScratch() {
-    var m = state.modal, g = state.game;
-    if (!m || m.revealed) return;
-    if (LV[g.level].timed && !m.practice) return;          // Hard รอบจริงเวลาเดิน ไม่ขูด
-    var box = $('.sil-box'); if (!box || $('.scratch', box)) return;
-    var S = 300, Q = 2, c = document.createElement('canvas');   // Q = ความละเอียดเผื่อจอโปรเจกเตอร์
-    c.width = c.height = S * Q; c.className = 'scratch'; box.appendChild(c);
-    var ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.scale(Q, Q); drawCover(ctx, S);
-    var tip = document.createElement('div'); tip.className = 'scratch-tip';
-    tip.textContent = 'ขูดเพื่อดูภาพ';
-    box.appendChild(tip);
-    var rb = $('#q-reveal');
-    function reveal() {
-      if (m.revealed) return; m.revealed = true;
-      c.classList.add('gone'); tip.classList.add('gone'); if (rb) rb.hidden = true;
-      setTimeout(function () { c.remove(); tip.remove(); }, 600);
-      Sound.play('ok');
-    }
-    if (rb) { rb.hidden = false; rb.addEventListener('click', reveal); }
-    var down = false, last = null, n = 0;
-    function pt(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S]; }
-    c.addEventListener('pointerdown', function (e) { down = true; tip.classList.add('gone'); last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) { /* */ } e.preventDefault(); scratch(e); });
-    c.addEventListener('pointermove', function (e) { if (down) scratch(e); });
-    c.addEventListener('pointerup', function () { down = false; last = null; check(); });
-    c.addEventListener('pointercancel', function () { down = false; last = null; });
-    function scratch(e) {
-      var p = pt(e);
-      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 44;
-      ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0] + .01, p[1]); ctx.stroke(); last = p;
-      if (++n % 8 === 0) check();
-    }
-    function check() {
-      var d = ctx.getImageData(0, 0, S * Q, S * Q).data, clear = 0, tot = 0;
-      for (var k = 3; k < d.length; k += 260) { tot++; if (d[k] < 40) clear++; }
-      if (clear / tot > 0.42) reveal();
-    }
   }
 
   function bindModalCommon() {
@@ -7332,10 +7267,10 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
     if (T === 'sort') {
       body = '<div class="cmp-play"><' + (open ? 'button type="button" class="cmp-card item" data-i="' + i + '"' : 'div class="cmp-card item placed"') + '>' + cmpIcon(d.icon) + '<span>' + esc(d.name) + '</span></' + (open ? 'button' : 'div') + '>' +
         '<div>' + ask('พบในเซลล์แบบไหน') + (open ? '<div class="cmp-bins">' + ['plant', 'both', 'animal'].map(function (b) {
-          return bin(b, CC.BINS[b].label, '<span class="bin-imgs">' + (b === 'both' ? cellImg('plant') + cellImg('animal') : cellImg(b)) + '</span>');
+          return bin(b, CC.BINS[b].label, '');
         }).join('') + '</div>' : answer + msg) + '</div></div>';
     } else if (T === 'tf') {
-      body = ask('จริงหรือไม่จริง') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
+      body = (open ? ask('จริงหรือไม่จริง') : '') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
         (open ? '<div class="cmp-tf">' + bin('true', 'จริง', '<i class="mk ok">✓</i>') + bin('false', 'ไม่จริง', '<i class="mk no">✕</i>') + '</div>' : answer + msg);
     } else {
       body = ask(esc(d.q)) + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">วางการ์ดคำตอบที่นี่</button><div class="card-bank">' + it.order.map(function (v) {
