@@ -125,7 +125,7 @@
         say('🎉 สำเร็จ!' + (mistakes ? ' (พลาด ' + mistakes + ' ครั้ง)' : ' ไม่พลาดเลย!'), 'good');
       } else {
         target.classList.add('fail');
-        say('😵 หมดโอกาสแล้ว — ช่อง "หน้าที่" ถูกล็อกพร้อมเฉลย', 'bad');
+        say('หมดโอกาสแล้ว ไปดูเฉลยกัน', 'bad');
       }
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn big ' + (ok ? 'ok' : 'accent'); b.id = 'mg-done';
