@@ -1066,9 +1066,12 @@
       body = (open ? ask('จริงหรือไม่จริง') : '') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
         (open ? '<div class="cmp-tf">' + bin('true', 'จริง', '<i class="mk ok">✓</i>') + bin('false', 'ไม่จริง', '<i class="mk no">✕</i>') + '</div>' : answer + msg);
     } else {
-      body = ask(esc(d.q)) + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">วางการ์ดคำตอบที่นี่</button><div class="card-bank">' + it.order.map(function (v) {
-        return '<button type="button" class="cmp-card" data-i="' + i + '" data-v="' + v + '"' + (used.indexOf(d.cards[v]) !== -1 ? ' disabled' : '') + '>' + esc(d.cards[v]) + '</button>';
+      // d.img = ภาพในโจทย์, d.imgs = การ์ดคำตอบเป็นภาพ (ไม่บอกชื่อจนกว่าจะตอบ)
+      var pic = d.img || (!open && d.imgs ? d.imgs[d.answer] : '');
+      body = '<div class="ask-line"><h2>' + esc(d.q) + '</h2></div>' + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">' + (it.wrongs ? '<b class="bad">ยังไม่ใช่ ลองได้อีก ' + (CC.TRIES[T] - it.wrongs) + ' ครั้ง</b>' : 'วางการ์ดคำตอบที่นี่') + '</button><div class="card-bank' + (d.imgs ? ' pics' : '') + '">' + it.order.map(function (v, n) {
+        return '<button type="button" class="cmp-card" data-i="' + i + '" data-v="' + v + '"' + (d.imgs ? ' aria-label="ภาพที่ ' + (n + 1) + '"' : '') + (used.indexOf(d.cards[v]) !== -1 ? ' disabled' : '') + '>' + (d.imgs ? cmpIcon(d.imgs[v]) : esc(d.cards[v])) + '</button>';
       }).join('') + '</div>' : answer + msg);
+      if (pic) body = '<div class="cmp-look"><div class="look-pic">' + cmpIcon(pic) + '</div><div>' + body + '</div></div>';
     }
     $('#screen-game').innerHTML =
       '<div class="hud panel">' +

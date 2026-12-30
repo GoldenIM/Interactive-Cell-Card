@@ -325,6 +325,14 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
 .round-tf .cmp-card.placed { padding-block: .7rem; }
 .cmp-card.placed { cursor: default; box-shadow: none; } .cmp-card.placed:hover { background: #fff; }
 .cmp-card.big { width: 100%; padding: 1.5rem 1.2rem; font-size: 2.1rem; }
+.cmp-look { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.6rem; align-items: center; width: 100%; }
+.cmp-look > div:last-child { display: grid; gap: .9rem; justify-items: start; }
+.look-pic { background: #fff; border-radius: 1.2rem; padding: 1rem; }
+.look-pic .cmp-ico { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.cmp-look .cmp-card { font-size: 1.6rem; } .cmp-look .cmp-after { display: grid; justify-items: start; gap: .3rem; } .cmp-look p.func { font-size: 1.55rem; line-height: 1.35; }
+.card-bank.pics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pics .cmp-card { padding: .6rem; } .pics .cmp-ico { display: block; width: 100%; height: 8.6rem; object-fit: contain; pointer-events: none; }
+.pics .cmp-card[disabled] .cmp-ico { opacity: .35; }
 .cmp-bins { display: grid; gap: 1rem; width: 100%; }
 .cmp-bin { cursor: pointer; background: #fff; border: .16rem dashed var(--blue); border-radius: 1rem; }
 .cmp-bins .cmp-bin { display: flex; align-items: center; justify-content: center; padding: .4rem 1rem; font-size: 1.95rem; min-height: 4.7rem; }
@@ -350,7 +358,9 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
   .hud .stat { font-size: 1.2rem; padding-inline: .3rem; } .hud .btn-wrong { padding-inline: .6rem; }
   .ans-card, .cmp-card { font-size: 1.35rem; min-height: 4rem; padding-inline: .4rem; }
   .cmp-card.big { font-size: 1.6rem; } .cmp-card.item .cmp-ico { width: 8rem; height: 8rem; }
-  .cmp-bins .cmp-bin { font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; }   .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
+  .cmp-bins .cmp-bin { font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; }   .cmp-look { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .look-pic { width: 11rem; justify-self: center; padding: .6rem; } .cmp-look .cmp-card { font-size: 1.25rem; }
+  .card-bank.pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pics .cmp-ico { height: 7rem; }
+  .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
   .mg-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mg-chip { font-size: 1.15rem; } .mg-stage { flex-wrap: wrap; }
   .cmp-after { display: grid; justify-items: start; }
   .lens-glass { width: 8rem; height: 8rem; }

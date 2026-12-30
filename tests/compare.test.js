@@ -7,6 +7,8 @@ const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 const ids = [...C.ITEMS, ...C.TF, ...C.PICK].map(x => x.id);
 ok(new Set(ids).size === ids.length, 'unique ids');
 C.PICK.forEach(p => { ok(p.cards.length === 4 && new Set(p.cards).size === 4 && p.answer >= 0 && p.answer < 4, 'pick cards ' + p.id); });
+const has = f => require('fs').existsSync(require('path').join(__dirname, '../img/3d', f + '.webp'));
+C.PICK.forEach(p => { ok(!p.img || has(p.img), 'img ' + p.id); ok(!p.imgs || (p.imgs.length === 4 && p.imgs.every(has)), 'imgs ' + p.id); });
 C.ITEMS.forEach(x => ok(['plant', 'animal', 'both'].includes(x.group) && x.why, 'item ' + x.id));
 
 // การสุ่ม: ครบจำนวน, มีชิ้นเฉพาะพืช/สัตว์ทุกชิ้น, จริง/ไม่จริงมีอย่างละ ≥ 2
@@ -19,6 +21,7 @@ for (let s = 0; s < 300; s++) {
   const t = tf.items.filter(x => C.def('tf', x.ref).answer).length;
   ok(t >= 2 && tf.items.length - t >= 2, 'tf mix');
   ok(new Set(pk.items.map(x => x.ref)).size === pk.items.length, 'pick unique');
+  ['look', 'choose'].forEach(k => ok(pk.items.filter(x => C.def('pick', x.ref).kind === k).length === 1, 'one ' + k + ' question'));
   pk.items.forEach(x => ok([...x.order].sort().join() === '0,1,2,3', 'order perm'));
 }
 

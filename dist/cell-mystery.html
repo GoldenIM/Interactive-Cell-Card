@@ -336,6 +336,14 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
 .round-tf .cmp-card.placed { padding-block: .7rem; }
 .cmp-card.placed { cursor: default; box-shadow: none; } .cmp-card.placed:hover { background: #fff; }
 .cmp-card.big { width: 100%; padding: 1.5rem 1.2rem; font-size: 2.1rem; }
+.cmp-look { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.6rem; align-items: center; width: 100%; }
+.cmp-look > div:last-child { display: grid; gap: .9rem; justify-items: start; }
+.look-pic { background: #fff; border-radius: 1.2rem; padding: 1rem; }
+.look-pic .cmp-ico { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.cmp-look .cmp-card { font-size: 1.6rem; } .cmp-look .cmp-after { display: grid; justify-items: start; gap: .3rem; } .cmp-look p.func { font-size: 1.55rem; line-height: 1.35; }
+.card-bank.pics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pics .cmp-card { padding: .6rem; } .pics .cmp-ico { display: block; width: 100%; height: 8.6rem; object-fit: contain; pointer-events: none; }
+.pics .cmp-card[disabled] .cmp-ico { opacity: .35; }
 .cmp-bins { display: grid; gap: 1rem; width: 100%; }
 .cmp-bin { cursor: pointer; background: #fff; border: .16rem dashed var(--blue); border-radius: 1rem; }
 .cmp-bins .cmp-bin { display: flex; align-items: center; justify-content: center; padding: .4rem 1rem; font-size: 1.95rem; min-height: 4.7rem; }
@@ -361,7 +369,9 @@ img.org-icon { object-fit: contain; -webkit-user-drag: none; user-select: none; 
   .hud .stat { font-size: 1.2rem; padding-inline: .3rem; } .hud .btn-wrong { padding-inline: .6rem; }
   .ans-card, .cmp-card { font-size: 1.35rem; min-height: 4rem; padding-inline: .4rem; }
   .cmp-card.big { font-size: 1.6rem; } .cmp-card.item .cmp-ico { width: 8rem; height: 8rem; }
-  .cmp-bins .cmp-bin { font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; }   .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
+  .cmp-bins .cmp-bin { font-size: 1.4rem; min-height: 4rem; padding: .2rem .7rem; }   .cmp-look { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .look-pic { width: 11rem; justify-self: center; padding: .6rem; } .cmp-look .cmp-card { font-size: 1.25rem; }
+  .card-bank.pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pics .cmp-ico { height: 7rem; }
+  .cmp-tf .cmp-bin { font-size: 1.5rem; min-height: 5rem; } .mk { font-size: 2.2rem; }
   .mg-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mg-chip { font-size: 1.15rem; } .mg-stage { flex-wrap: wrap; }
   .cmp-after { display: grid; justify-items: start; }
   .lens-glass { width: 8rem; height: 8rem; }
@@ -1768,7 +1778,7 @@ window.CELL_DATA = {
  * 3 ด่าน
  *   sort : ลากการ์ดส่วนประกอบลงกลุ่ม "เซลล์พืชเท่านั้น / มีทั้งสองเซลล์ / เซลล์สัตว์เท่านั้น"
  *   tf   : ลากข้อความลงช่อง "จริง / ไม่จริง" (ตอบได้ครั้งเดียว)
- *   pick : คำถามความแตกต่าง ลากการ์ดคำตอบ 1 ใบจาก 4 ใบ
+ *   pick : คำถามความแตกต่าง ลากการ์ดคำตอบ 1 ใบจาก 4 ใบ (มีข้อที่ดูภาพแล้วตอบ และข้อที่เลือกคำตอบเป็นภาพ)
  * คะแนนข้อละ 1 ไม่หักคะแนนเมื่อตอบผิดก่อนถูก • ตอบได้: sort 2 ครั้ง, tf 1 ครั้ง, pick 3 ครั้ง ครบแล้วยังผิด = 0 และเฉลย
  */
 (function (global) {
@@ -1823,7 +1833,17 @@ window.CELL_DATA = {
     { id: 'pk-energy', q: 'ส่วนใดพบทั้งในเซลล์พืชและเซลล์สัตว์ และเป็นแหล่งสร้างพลังงานของเซลล์?', cards: ['ไมโทคอนเดรีย', 'คลอโรพลาสต์', 'แวคิวโอลขนาดใหญ่', 'ผนังเซลล์'], answer: 0, why: 'ไมโทคอนเดรียสร้างพลังงานจากการหายใจระดับเซลล์ พบในทั้งสองเซลล์' },
     { id: 'pk-vacuole', q: 'ส่วนใดในเซลล์พืชมักมีขนาดใหญ่มาก ใช้เก็บน้ำและช่วยให้เซลล์เต่ง?', cards: ['แวคิวโอล', 'นิวเคลียส', 'คลอโรพลาสต์', 'กอลจิบอดี'], answer: 0, why: 'แวคิวโอลขนาดใหญ่เก็บน้ำและสาร ช่วยรักษาแรงดันเต่งของเซลล์พืช' },
     { id: 'pk-same', q: 'ข้อใดเป็นส่วนประกอบที่เซลล์พืชและเซลล์สัตว์ "มีเหมือนกัน"?', cards: ['นิวเคลียส', 'ผนังเซลล์', 'คลอโรพลาสต์', 'เซนทริโอล'], answer: 0, why: 'นิวเคลียสพบในทั้งสองเซลล์ ส่วนตัวเลือกอื่นพบเพียงชนิดเดียว' },
-    { id: 'pk-microscope', q: 'ส่องกล้องจุลทรรศน์แล้วเห็นเซลล์รูปร่างค่อนข้างกลม ไม่มีผนังเซลล์และไม่มีคลอโรพลาสต์ น่าจะเป็นเซลล์อะไร?', cards: ['เซลล์สัตว์', 'เซลล์พืช', 'เซลล์ใบไม้', 'เซลล์สาหร่าย'], answer: 0, why: 'ไม่มีผนังเซลล์และคลอโรพลาสต์ เป็นลักษณะของเซลล์สัตว์' }
+    { id: 'pk-microscope', q: 'ส่องกล้องจุลทรรศน์แล้วเห็นเซลล์รูปร่างค่อนข้างกลม ไม่มีผนังเซลล์และไม่มีคลอโรพลาสต์ น่าจะเป็นเซลล์อะไร?', cards: ['เซลล์สัตว์', 'เซลล์พืช', 'เซลล์ใบไม้', 'เซลล์สาหร่าย'], answer: 0, why: 'ไม่มีผนังเซลล์และคลอโรพลาสต์ เป็นลักษณะของเซลล์สัตว์' },
+    // ดูภาพแล้วตอบ: img = ภาพในโจทย์ (ชื่อไฟล์ใน img/3d), imgName = ชื่อภาพ แสดงในรายการข้อที่ผิดหลังตอบแล้วเท่านั้น
+    { id: 'pi-plant', kind: 'look', img: 'cell-plant', imgName: 'เซลล์พืช', q: 'รู้ได้อย่างไรว่าภาพนี้คือเซลล์พืช?', cards: ['มีผนังเซลล์และคลอโรพลาสต์', 'มีนิวเคลียส', 'มีไมโทคอนเดรีย', 'มีเยื่อหุ้มเซลล์'], answer: 0, why: 'ผนังเซลล์และคลอโรพลาสต์พบในเซลล์พืช แต่ไม่พบในเซลล์สัตว์ ส่วนข้ออื่นพบในทั้งสองเซลล์' },
+    { id: 'pi-animal', kind: 'look', img: 'cell-animal', imgName: 'เซลล์สัตว์', q: 'ภาพนี้คือเซลล์อะไร สังเกตจากอะไร?', cards: ['เซลล์สัตว์ ไม่มีผนังเซลล์', 'เซลล์พืช มีผนังเซลล์', 'เซลล์สัตว์ มีคลอโรพลาสต์', 'เซลล์พืช ไม่มีนิวเคลียส'], answer: 0, why: 'เซลล์สัตว์มีเยื่อหุ้มเซลล์อยู่นอกสุด ไม่มีผนังเซลล์ รูปร่างจึงค่อนข้างกลม' },
+    { id: 'pi-chloroplast', kind: 'look', img: 'plant-chloroplast', imgName: 'คลอโรพลาสต์', q: 'ส่วนนี้พบเฉพาะในเซลล์พืช ทำหน้าที่อะไร?', cards: ['สร้างอาหารโดยใช้แสง', 'ควบคุมเซลล์', 'เก็บน้ำและสารต่าง ๆ', 'ช่วยในการแบ่งเซลล์'], answer: 0, why: 'ภาพนี้คือคลอโรพลาสต์ ใช้พลังงานแสงสร้างอาหารให้เซลล์พืช' },
+    { id: 'pi-mitochondria', kind: 'look', img: 'plant-mitochondria', imgName: 'ไมโทคอนเดรีย', q: 'ส่วนในภาพพบในเซลล์แบบไหน?', cards: ['ทั้งเซลล์พืชและเซลล์สัตว์', 'เซลล์พืชเท่านั้น', 'เซลล์สัตว์เท่านั้น', 'ไม่พบในทั้งสองเซลล์'], answer: 0, why: 'ภาพนี้คือไมโทคอนเดรีย สร้างพลังงานให้เซลล์ จึงพบในทั้งสองเซลล์' },
+    // เลือกคำตอบเป็นภาพ: imgs = ภาพของการ์ดแต่ละใบ, cards = ชื่อที่เฉลยหลังตอบ
+    { id: 'pc-green', kind: 'choose', q: 'ภาพใดคือส่วนที่ทำให้เซลล์พืชมีสีเขียว?', cards: ['คลอโรพลาสต์', 'แวคิวโอล', 'ไมโทคอนเดรีย', 'กอลจิบอดี'], imgs: ['plant-chloroplast', 'plant-vacuole', 'plant-mitochondria', 'plant-golgi'], answer: 0, why: 'คลอโรพลาสต์มีสารสีเขียวชื่อคลอโรฟิลล์ พบในเซลล์พืช ไม่พบในเซลล์สัตว์' },
+    { id: 'pc-centriole', kind: 'choose', q: 'ภาพใดพบในเซลล์สัตว์ แต่ไม่พบในเซลล์พืชชั้นสูง?', cards: ['เซนทริโอล', 'นิวเคลียส', 'ไมโทคอนเดรีย', 'ไรโบโซม'], imgs: ['animal-centriole', 'animal-nucleus', 'animal-mitochondria', 'animal-ribosome'], answer: 0, why: 'เซนทริโอลเป็นท่อเล็ก ๆ เรียงตัวกัน พบในเซลล์สัตว์ ช่วยในการแบ่งเซลล์' },
+    { id: 'pc-both', kind: 'choose', q: 'ภาพใดควบคุมการทำงานของเซลล์ และพบในทั้งสองเซลล์?', cards: ['นิวเคลียส', 'คลอโรพลาสต์', 'เซนทริโอล', 'ผนังเซลล์'], imgs: ['animal-nucleus', 'plant-chloroplast', 'animal-centriole', 'plant-cellwall'], answer: 0, why: 'นิวเคลียสเป็นศูนย์ควบคุมของเซลล์ พบในทั้งสองเซลล์' },
+    { id: 'pc-wall', kind: 'choose', q: 'ภาพใดทำให้เซลล์พืชแข็งแรงและคงรูป แต่ไม่พบในเซลล์สัตว์?', cards: ['ผนังเซลล์', 'ร่างแหเอนโดพลาซึม', 'นิวเคลียส', 'กอลจิบอดี'], imgs: ['plant-cellwall', 'plant-er', 'plant-nucleus', 'plant-golgi'], answer: 0, why: 'ผนังเซลล์อยู่นอกสุดของเซลล์พืช แข็งแรงและช่วยคงรูปร่าง เซลล์สัตว์ไม่มี' }
   ];
 
   // ตารางสรุปความแตกต่าง (แสดงในหน้าผลสรุป)
@@ -1873,8 +1893,10 @@ window.CELL_DATA = {
     var tfT = shuffle(TF.filter(function (x) { return x.answer; }), rng), tfF = shuffle(TF.filter(function (x) { return !x.answer; }), rng);
     var nF = Math.min(tfF.length, 2 + Math.floor(rng() * (COUNTS.tf - 3)));
     var tfRefs = shuffle(tfF.slice(0, nF).concat(tfT.slice(0, COUNTS.tf - nF)), rng).map(function (x) { return x.id; });
-    // ถามตอบ: สุ่มคำถาม สุ่มลำดับการ์ด
-    var pickRefs = shuffle(PICK, rng).slice(0, COUNTS.pick).map(function (x) {
+    // ถามตอบ: ดูภาพแล้วตอบ 1 ข้อ + เลือกคำตอบเป็นภาพ 1 ข้อ ที่เหลือเป็นข้อความ สุ่มลำดับการ์ด
+    var kind = function (k) { return shuffle(PICK.filter(function (x) { return x.kind === k; }), rng); };
+    var look = kind('look').slice(0, 1), choose = kind('choose').slice(0, 1), text = kind(undefined).slice(0, COUNTS.pick - 2);
+    var pickRefs = shuffle(look.concat(choose, text), rng).map(function (x) {
       return { id: x.id, order: shuffle([0, 1, 2, 3], rng) };
     });
     return {
@@ -1942,7 +1964,7 @@ window.CELL_DATA = {
         wrong += x.wrongs;
         return {
           id: x.ref,
-          prompt: rd.type === 'sort' ? d.name : rd.type === 'tf' ? d.text : d.q,
+          prompt: rd.type === 'sort' ? d.name : rd.type === 'tf' ? d.text : d.q + (d.imgName && x.status !== 'open' ? ' (ภาพ' + d.imgName + ')' : ''),
           answer: valueText(rd.type, d, correctValue(rd.type, d)),
           status: x.status, score: x.score, wrongCount: x.wrongs,
           entries: x.entries.map(function (e) { return { value: e.value, correct: e.correct }; }),
@@ -7273,9 +7295,12 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       body = (open ? ask('จริงหรือไม่จริง') : '') + '<' + (open ? 'button type="button" class="cmp-card big" data-i="' + i + '"' : 'div class="cmp-card big placed"') + '>' + esc(d.text) + '</' + (open ? 'button' : 'div') + '>' +
         (open ? '<div class="cmp-tf">' + bin('true', 'จริง', '<i class="mk ok">✓</i>') + bin('false', 'ไม่จริง', '<i class="mk no">✕</i>') + '</div>' : answer + msg);
     } else {
-      body = ask(esc(d.q)) + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">วางการ์ดคำตอบที่นี่</button><div class="card-bank">' + it.order.map(function (v) {
-        return '<button type="button" class="cmp-card" data-i="' + i + '" data-v="' + v + '"' + (used.indexOf(d.cards[v]) !== -1 ? ' disabled' : '') + '>' + esc(d.cards[v]) + '</button>';
+      // d.img = ภาพในโจทย์, d.imgs = การ์ดคำตอบเป็นภาพ (ไม่บอกชื่อจนกว่าจะตอบ)
+      var pic = d.img || (!open && d.imgs ? d.imgs[d.answer] : '');
+      body = '<div class="ask-line"><h2>' + esc(d.q) + '</h2></div>' + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">' + (it.wrongs ? '<b class="bad">ยังไม่ใช่ ลองได้อีก ' + (CC.TRIES[T] - it.wrongs) + ' ครั้ง</b>' : 'วางการ์ดคำตอบที่นี่') + '</button><div class="card-bank' + (d.imgs ? ' pics' : '') + '">' + it.order.map(function (v, n) {
+        return '<button type="button" class="cmp-card" data-i="' + i + '" data-v="' + v + '"' + (d.imgs ? ' aria-label="ภาพที่ ' + (n + 1) + '"' : '') + (used.indexOf(d.cards[v]) !== -1 ? ' disabled' : '') + '>' + (d.imgs ? cmpIcon(d.imgs[v]) : esc(d.cards[v])) + '</button>';
       }).join('') + '</div>' : answer + msg);
+      if (pic) body = '<div class="cmp-look"><div class="look-pic">' + cmpIcon(pic) + '</div><div>' + body + '</div></div>';
     }
     $('#screen-game').innerHTML =
       '<div class="hud panel">' +
