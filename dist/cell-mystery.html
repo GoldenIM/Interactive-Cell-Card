@@ -60,8 +60,25 @@ b { font-weight: 600; }
 .pick-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .pick { position: relative; cursor: pointer; background: #fff; border: .2rem solid #fff; border-radius: 1.2rem; padding: .7rem; }
 .pick:hover { background: var(--hover); }
-.pick[aria-pressed="true"] { border-color: var(--aqua); background: #eefcff; }
-.pick[aria-pressed="true"]::after { content: '✓'; position: absolute; top: -.7rem; right: -.5rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--aqua); font-size: 1.6rem; font-weight: 600; line-height: 2.4rem; }
+.pick { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.pick[aria-pressed="true"] { background: #fff; border-color: #27b36f; box-shadow: 0 .5rem 1.4rem rgba(24, 140, 84, .24); transform: translateY(-.2rem); }
+.pick-mark { position: absolute; top: -.95rem; right: -.8rem; width: 3rem; height: 3rem; opacity: 0; transform: scale(.3); z-index: 2; filter: drop-shadow(0 .15rem .3rem rgba(15, 80, 50, .3)); }
+.pick[aria-pressed="true"] .pick-mark { opacity: 1; transform: none; }
+.pick-mark .rim { fill: #fff; } .pick-mark .disc { fill: #1fa866; }
+.pick-mark path { fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 27; }
+.pick.just { animation: pickPop .5s ease-out; }
+.pick.just .thumb { animation: pickHop .6s ease-out; }
+.pick.just .pick-mark { animation: markIn .45s cubic-bezier(.3, 1.6, .5, 1); }
+.pick.just .pick-mark path { animation: tickDraw .3s .2s ease-out backwards; }
+.pick.just::before { content: ''; position: absolute; inset: -.2rem; border: .25rem solid #27b36f; border-radius: 1.2rem; animation: pickRing .7s ease-out forwards; pointer-events: none; }
+.pick-fx { position: absolute; top: .55rem; right: .7rem; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.pick-fx i { position: absolute; width: .6rem; height: .6rem; margin: -.3rem; border-radius: 50%; opacity: 0; animation: pickSpark .7s .12s ease-out; }
+@keyframes pickPop { 0% { transform: scale(.96); } 45% { transform: translateY(-.4rem) scale(1.035); } 100% { transform: translateY(-.2rem); } }
+@keyframes pickHop { 35% { transform: translateY(-.6rem) scale(1.07) rotate(-2deg); } 70% { transform: translateY(0) scale(.98) rotate(1deg); } }
+@keyframes markIn { from { transform: scale(0) rotate(-60deg); opacity: 0; } }
+@keyframes tickDraw { from { stroke-dashoffset: 27; } to { stroke-dashoffset: 0; } }
+@keyframes pickRing { from { opacity: .7; } to { transform: scale(1.09); opacity: 0; } }
+@keyframes pickSpark { from { transform: rotate(var(--a)) translateX(1rem); opacity: 1; } 70% { opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--d)) scale(.3); opacity: 0; } }
 .pick h2 { font-size: 1.7rem; }
 .pick .meta { font-size: 1.25rem; }
 .thumb { height: 11rem; display: flex; align-items: center; justify-content: center; }
@@ -6400,6 +6417,16 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
   function cuteStars(n, total) { var h = ''; for (var i = 0; i < total; i++) h += cuteStar(i < n); return h; }
 
   /* ================= HOME ================= */
+  // ตราติ๊กถูกมุมการ์ดที่เลือก (เส้นติ๊กวาดตัวเองตอนกดเลือก)
+  var PICK_MARK = '<svg class="pick-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="rim" cx="24" cy="24" r="23"/><circle class="disc" cx="24" cy="24" r="18.5"/><path d="M15.5 24.8l6 6L33 18.6"/></svg>';
+  function pickFx(b) {
+    var old = $('.pick-fx', b); if (old) old.remove();
+    var colors = ['#ffc93c', '#2fbf7a', '#ff8fa6', '#8bd450'], h = '';
+    for (var i = 0; i < 12; i++) h += '<i style="--a:' + (i * 30) + 'deg;--d:' + (i % 2 ? 3.2 : 4.4) + 'rem;background:' + colors[i % 4] + '"></i>';
+    var f = document.createElement('span'); f.className = 'pick-fx'; f.innerHTML = h; b.appendChild(f);
+    b.classList.remove('just'); void b.offsetWidth; b.classList.add('just');
+    setTimeout(function () { f.remove(); b.classList.remove('just'); }, 900);
+  }
   function renderHome() {
     var counts = { plant: engine.organellesFor('plant').length, animal: engine.organellesFor('animal').length };
     $('#screen-home').innerHTML =
@@ -6408,11 +6435,11 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       '<div class="pick-row" id="pick-cell">' +
       ['plant', 'animal'].map(function (t) {
         return '<button class="pick" data-cell="' + t + '" aria-pressed="' + (state.cell === t) + '">' +
-          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' การ์ด</div></button>';
+          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' การ์ด</div>' + PICK_MARK + '</button>';
       }).join('') +
       '<button class="pick pick-compare" data-cell="compare" aria-pressed="' + (state.cell === 'compare') + '">' +
       '<div class="thumb duo">' + cellImg('plant') + '<span class="vs">VS</span>' + cellImg('animal') + '</div>' +
-      '<h2>เปรียบเทียบเซลล์</h2><div class="meta">3 ด่าน ' + (CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick) + ' ข้อ</div></button>' +
+      '<h2>เปรียบเทียบเซลล์</h2><div class="meta">3 ด่าน ' + (CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick) + ' ข้อ</div>' + PICK_MARK + '</button>' +
       '</div>' +
 
       '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
@@ -6429,6 +6456,7 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
       var b = e.target.closest('.pick'); if (!b) return;
       state.cell = b.dataset.cell; Sound.play('tap');
       $$('#pick-cell .pick').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      pickFx(b);
     });
     $('#btn-start').addEventListener('click', function () { if (state.cell === 'compare') startCompare(); else startGame(state.cell, state.level); });
   }

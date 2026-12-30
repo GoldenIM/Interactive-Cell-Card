@@ -208,6 +208,16 @@
   function cuteStars(n, total) { var h = ''; for (var i = 0; i < total; i++) h += cuteStar(i < n); return h; }
 
   /* ================= HOME ================= */
+  // ตราติ๊กถูกมุมการ์ดที่เลือก (เส้นติ๊กวาดตัวเองตอนกดเลือก)
+  var PICK_MARK = '<svg class="pick-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="rim" cx="24" cy="24" r="23"/><circle class="disc" cx="24" cy="24" r="18.5"/><path d="M15.5 24.8l6 6L33 18.6"/></svg>';
+  function pickFx(b) {
+    var old = $('.pick-fx', b); if (old) old.remove();
+    var colors = ['#ffc93c', '#2fbf7a', '#ff8fa6', '#8bd450'], h = '';
+    for (var i = 0; i < 12; i++) h += '<i style="--a:' + (i * 30) + 'deg;--d:' + (i % 2 ? 3.2 : 4.4) + 'rem;background:' + colors[i % 4] + '"></i>';
+    var f = document.createElement('span'); f.className = 'pick-fx'; f.innerHTML = h; b.appendChild(f);
+    b.classList.remove('just'); void b.offsetWidth; b.classList.add('just');
+    setTimeout(function () { f.remove(); b.classList.remove('just'); }, 900);
+  }
   function renderHome() {
     var counts = { plant: engine.organellesFor('plant').length, animal: engine.organellesFor('animal').length };
     $('#screen-home').innerHTML =
@@ -216,11 +226,11 @@
       '<div class="pick-row" id="pick-cell">' +
       ['plant', 'animal'].map(function (t) {
         return '<button class="pick" data-cell="' + t + '" aria-pressed="' + (state.cell === t) + '">' +
-          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' การ์ด</div></button>';
+          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' การ์ด</div>' + PICK_MARK + '</button>';
       }).join('') +
       '<button class="pick pick-compare" data-cell="compare" aria-pressed="' + (state.cell === 'compare') + '">' +
       '<div class="thumb duo">' + cellImg('plant') + '<span class="vs">VS</span>' + cellImg('animal') + '</div>' +
-      '<h2>เปรียบเทียบเซลล์</h2><div class="meta">3 ด่าน ' + (CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick) + ' ข้อ</div></button>' +
+      '<h2>เปรียบเทียบเซลล์</h2><div class="meta">3 ด่าน ' + (CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick) + ' ข้อ</div>' + PICK_MARK + '</button>' +
       '</div>' +
 
       '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
@@ -237,6 +247,7 @@
       var b = e.target.closest('.pick'); if (!b) return;
       state.cell = b.dataset.cell; Sound.play('tap');
       $$('#pick-cell .pick').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      pickFx(b);
     });
     $('#btn-start').addEventListener('click', function () { if (state.cell === 'compare') startCompare(); else startGame(state.cell, state.level); });
   }
