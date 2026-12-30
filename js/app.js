@@ -69,7 +69,7 @@
   function popup(opts) {
     var card = $('#popup-card');
     card.classList.toggle('wide', !!opts.wide);
-    card.innerHTML = (opts.emoji ? '<div class="emoji">' + opts.emoji + '</div>' : '') +
+    card.innerHTML = 
       '<h3>' + opts.title + '</h3>' + (opts.body || '') +
       '<div class="btns">' + opts.buttons.map(function (b, i) {
         return '<button class="btn ' + (b.cls || '') + '" data-i="' + i + '">' + b.label + '</button>';
@@ -124,7 +124,7 @@
   function totalWrong() { return state.mode === 'compare' ? (state.cmp ? CC.result(state.cmp).totalWrong : 0) : (state.game ? engine.result(state.game).totalWrong : 0); }
   function wrongRow(title, slot, x, answer) {
     return '<div class="w"><b>' + esc(title) + '</b> ' + slot + ' ผิด ' + x.wrongCount + ' ครั้ง' +
-      x.entries.filter(function (e) { return !e.correct; }).map(function (e) { return '<div>' + (/^🎮/.test(e.value) ? 'เล่นภารกิจพลาด' : 'เลือก <s>' + esc(e.value) + '</s>') + '</div>'; }).join('') +
+      x.entries.filter(function (e) { return !e.correct; }).map(function (e) { return '<div>' + (/^มินิเกม/.test(e.value) ? 'เล่นภารกิจพลาด' : 'เลือก <s>' + esc(e.value) + '</s>') + '</div>'; }).join('') +
       (x.status === 'open' ? '<div>ยังตอบอยู่</div>' : '<div class="a">' + (x.status === 'correct' ? 'ตอบถูกในที่สุด: ' : 'เฉลย: ') + esc(answer) + '</div>') + '</div>';
   }
   // เทียบจำนวนครั้งที่ผิดกับเกณฑ์ของดาว: จุดเขียว = ยังอยู่ในเกณฑ์, จุดแดง = ส่วนที่เกิน
@@ -203,6 +203,16 @@
     }
     return '<svg class="cute-star ' + (on ? 'on' : 'off') + (cls ? ' ' + cls : '') + '" viewBox="0 0 40 40" aria-hidden="true">' + body + '</svg>';
   }
+  // ไอคอนเส้นบนแถบด้านบน (สีตามตัวหนังสือ)
+  var BAR_ICONS = {
+    lens: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    tag: '<path d="M3 4.5V11l9.3 9.3a1.8 1.8 0 0 0 2.5 0l5.5-5.5a1.8 1.8 0 0 0 0-2.5L11 3H4.5A1.5 1.5 0 0 0 3 4.5z"/><circle cx="7.6" cy="7.6" r="1.1"/>',
+    rules: '<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+    on: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+    off: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'
+  };
+  function barIcon(k) { return '<svg class="bar-ico" viewBox="0 0 24 24" aria-hidden="true">' + BAR_ICONS[k] + '</svg>'; }
+  function soundIcon() { return barIcon(state.muted ? 'off' : 'on'); }
   function cuteStars(n, total) { var h = ''; for (var i = 0; i < total; i++) h += cuteStar(i < n); return h; }
 
   /* ================= HOME ================= */
@@ -236,7 +246,7 @@
       '<details class="panel howto"><summary>วิธีเล่น</summary><ol>' +
       '<li>แตะป้ายหมายเลขเพื่อดูภาพชิ้นส่วน</li>' +
       '<li>ลากชื่อที่ถูกมาวางในช่อง แล้วลากหน้าที่ที่ถูกมาวาง หรือแตะคำตอบแล้วแตะช่องก็ได้ ช่องละตอบได้ 3 ครั้ง</li>' +
-      '<li>ช่องหน้าที่เล่น 🎮 ภารกิจแทนได้</li>' +
+      '<li>ช่องหน้าที่เล่นภารกิจแทนได้</li>' +
       '<li>ได้ 1 หรือ 2 คะแนนถือว่าผ่าน ชิ้นส่วนในเซลล์จะเปลี่ยนจากเงาเป็นสี</li>' +
       '<li>ยิ่งผิดน้อย ยิ่งได้ดาวมาก ชิ้นที่ยังไม่ผ่านลองใหม่ได้ตอนจบเกม โดยไม่คิดคะแนน</li>' +
       '</ol></details></div>';
@@ -272,14 +282,14 @@
       '<div class="hud panel">' +
       '<button class="btn ghost sm icon-btn" id="btn-exit" aria-label="ออกจากเกม" title="ออกจากเกม">✕</button>' +
       '<div class="grow"><b class="where">' + CL[g.cellType] + '</b>' +
-      (practice ? '<span class="chip practice">🔁 ทำนอกรอบ</span>' : '') + '</div>' +
+      (practice ? '<span class="chip practice">ทำนอกรอบ</span>' : '') + '</div>' +
       '<span class="stat" id="hud-score" title="คะแนน">คะแนน <b>0</b>/' + (g.maxPerQuestion * g.questions.length) + '</span>' +
       '<button class="stat btn-wrong" id="hud-wrong" title="ดูข้อที่ผิด">ผิด <b>0</b> ครั้ง</button>' +
-      (lv.timed ? '<span class="stat" id="hud-time" title="เวลารวม">⏱ <b>00:00</b></span>' : '') +
-      '<button class="btn ghost sm icon-btn" id="btn-lens" aria-pressed="' + state.lens + '" title="แว่นขยายส่องเซลล์">🔍</button>' +
-      '<button class="btn ghost sm icon-btn" id="btn-tags" aria-pressed="' + state.tags + '" title="แสดง/ซ่อนชื่อบนภาพ">🏷️</button>' +
-      '<button class="btn ghost sm icon-btn btn-rules" title="เกณฑ์การให้คะแนน" aria-label="ดูเกณฑ์การให้คะแนน">📋</button>' +
-      '<button class="btn ghost sm icon-btn" id="btn-sound" title="เปิด/ปิดเสียง">' + (state.muted ? '🔇' : '🔊') + '</button>' +
+      (lv.timed ? '<span class="stat" id="hud-time" title="เวลารวม">เวลา <b>00:00</b></span>' : '') +
+      '<button class="btn ghost sm icon-btn" id="btn-lens" aria-pressed="' + state.lens + '" title="แว่นขยายส่องเซลล์">' + barIcon('lens') + '</button>' +
+      '<button class="btn ghost sm icon-btn" id="btn-tags" aria-pressed="' + state.tags + '" title="แสดง/ซ่อนชื่อบนภาพ">' + barIcon('tag') + '</button>' +
+      '<button class="btn ghost sm icon-btn btn-rules" title="เกณฑ์การให้คะแนน" aria-label="ดูเกณฑ์การให้คะแนน">' + barIcon('rules') + '</button>' +
+      '<button class="btn ghost sm icon-btn" id="btn-sound" title="เปิด/ปิดเสียง">' + soundIcon() + '</button>' +
       '</div>' +
       '<div class="game-grid">' +
       '<div class="panel stage-wrap"><div class="stage" id="stage">' + Art.cell(g.cellType).svg + '</div>' +
@@ -304,7 +314,7 @@
       $('#stage svg').classList.toggle('no-tags', !state.tags);
     });
     $('#btn-sound').addEventListener('click', function () {
-      state.muted = !state.muted; this.textContent = state.muted ? '🔇' : '🔊';
+      state.muted = !state.muted; this.innerHTML = soundIcon();
     });
     $('#stage').addEventListener('click', onPartClick);
     setupLens($('#stage'));
@@ -315,7 +325,7 @@
       $('#stage').classList.toggle('lens-on', state.lens);
       if (state.v3) state.v3.setRotate(!state.lens);
       if (!state.lens) { var lg = $('#stage .lens-glass'); if (lg) lg.hidden = true; if (state.v3) state.v3.setLens(null); }
-      else toast('🔍 <b>แว่นขยาย:</b> เลื่อนเมาส์ (หรือลากนิ้ว) บนเซลล์เพื่อส่องดูโครงสร้างข้างใน' + (state.v3 ? ' (ปิดแว่นขยายเพื่อหมุนเซลล์)' : ''));
+      else toast('<b>แว่นขยาย:</b> เลื่อนเมาส์ (หรือลากนิ้ว) บนเซลล์เพื่อส่องดูโครงสร้างข้างใน' + (state.v3 ? ' (ปิดแว่นขยายเพื่อหมุนเซลล์)' : ''));
     });
     $('#tiles').addEventListener('click', function (e) {
       var t = e.target.closest('.tile'); if (!t) return;
@@ -455,7 +465,7 @@
     }).catch(function (err) {
       if (token !== mountToken) return;
       stage.classList.remove('loading3d'); state.view3d = false;
-      toast('⚠️ โหลดโมเดล 3 มิติไม่สำเร็จ จึงแสดงแบบ 2 มิติแทน');
+      toast('โหลดโมเดล 3 มิติไม่สำเร็จ จึงแสดงแบบ 2 มิติแทน');
       if (window.console) console.error(err);
     });
   }
@@ -477,7 +487,7 @@
   function pick3D(id) {
     var g = state.game, o = org(id); if (!o || !g || !state.v3) return;
     var hidden = g.askedIds.indexOf(id) !== -1 && engine.revealedIds(g).indexOf(id) === -1;
-    if (hidden) { toast('🔒 <b>ชิ้นนี้ยังเป็นปริศนา!</b> แตะป้ายหมายเลขเพื่อเปิดโจทย์'); return; }
+    if (hidden) { toast('<b>ชิ้นนี้ยังเป็นปริศนา!</b> แตะป้ายหมายเลขเพื่อเปิดโจทย์'); return; }
     var A = state.v3.anchors()[id];
     state.v3.reveal(id, o.color);
     if (A) spawnFx($('#stage svg'), A, o.color);
@@ -489,7 +499,7 @@
     var o = org(p.dataset.id);
     if (p.classList.contains('hidden')) {
       p.classList.remove('pulse'); void p.getBoundingClientRect(); p.classList.add('pulse');
-      toast('🔒 <b>ชิ้นนี้ยังเป็นปริศนา!</b> แตะป้ายหมายเลขเพื่อเปิดโจทย์');
+      toast('<b>ชิ้นนี้ยังเป็นปริศนา!</b> แตะป้ายหมายเลขเพื่อเปิดโจทย์');
     } else {
       p.classList.remove('wiggle'); void p.getBoundingClientRect(); p.classList.add('wiggle');
       setTimeout(function () { p.classList.remove('wiggle'); }, 800);
@@ -564,7 +574,7 @@
     var m = state.modal, qt = $('#q-timer');
     if (m && qt && !m.practice) {
       var q = g.questions[m.qi];
-      qt.textContent = '⏱ ' + fmtTime(q.done ? q.timeMs : Date.now() - q.openedAt);
+      qt.textContent = fmtTime(q.done ? q.timeMs : Date.now() - q.openedAt);
     }
   }
   function startTicker() { stopTicker(); state.ticker = setInterval(tick, 250); }
@@ -651,7 +661,7 @@
       if (f.wrongs) msg = '<b class="bad">ยังไม่ใช่ ลองได้อีก ' + (E.MAX_TRIES - f.wrongs) + ' ครั้ง</b> <span class="hint">คำใบ้: ' + esc(engine.hintText(o, key)) + '</span>';
     } else {
       var ok = f.status === 'correct';
-      slot = '<div class="drop-slot filled ' + (ok ? 'ok' : 'failed') + '" data-key="' + key + '">' + (ok ? '' : 'เฉลย: ') + esc(ok && !/^🎮/.test(last) ? last : engine.answerText(o, key)) + '</div>';
+      slot = '<div class="drop-slot filled ' + (ok ? 'ok' : 'failed') + '" data-key="' + key + '">' + (ok ? '' : 'เฉลย: ') + esc(ok && !/^มินิเกม/.test(last) ? last : engine.answerText(o, key)) + '</div>';
       msg = ok ? '<b class="good">' + (f.wrongs ? 'ถูกในครั้งที่ ' + (f.wrongs + 1) : 'ถูกตั้งแต่ครั้งแรก!') + (state.modal.practice ? '' : ' ได้ ' + fmt(f.score) + ' คะแนน') + '</b>'
         : '<b class="bad">ไม่เป็นไร นี่คือคำตอบที่ถูก จำไว้นะ</b>';
       next = '<button type="button" class="btn big ok" id="q-next">' + (isLast ? 'ดูผลข้อนี้' : 'ต่อไป') + '</button>';
@@ -733,7 +743,7 @@
     return '<div class="m-head"><span class="chip">ข้อที่ ' + q.label + '</span>' +
       '<h2 id="q-title">' + title + '</h2>' +
       (m.practice ? '<span class="chip practice">ไม่คิดคะแนน</span>' : '') +
-      (timed ? '<span class="timer" id="q-timer">⏱ ' + fmtTime(q.done ? q.timeMs : Date.now() - (q.openedAt || Date.now())) + '</span>' : '') +
+      (timed ? '<span class="timer" id="q-timer">' + fmtTime(q.done ? q.timeMs : Date.now() - (q.openedAt || Date.now())) + '</span>' : '') +
       ((m.closable || m.phase !== 'ask') ? '<button class="btn ghost sm icon-btn" id="q-close" aria-label="ปิด">✕</button>' : '') +
       '</div>';
   }
@@ -745,7 +755,7 @@
     $('#modal-card').innerHTML = modalHead(key === 'func' ? esc(o.nameTh) + ' ทำหน้าที่อะไร' : 'ส่วนนี้ชื่ออะไร') +
       '<div class="m-body">' +
       '<div class="q-visual"><div class="q-steps">' + steps + '</div><div class="sil-box">' + Art.icon(o.id, 'color') + '</div>' +
-      (key === 'func' && fields[key].status === 'open' && window.MiniGame && MiniGame.has(o.id) ? '<button type="button" class="btn ghost" id="mg-start">🎮 เล่นภารกิจแทน</button>' : '') + '</div>' +
+      (key === 'func' && fields[key].status === 'open' && window.MiniGame && MiniGame.has(o.id) ? '<button type="button" class="btn ghost" id="mg-start">เล่นภารกิจแทน</button>' : '') + '</div>' +
       '<form class="q-form" id="q-form" autocomplete="off" novalidate>' + fieldHtml(fields[key], o, at === keys.length - 1) + '</form></div>';
     bindModalCommon();
     $('#q-form').addEventListener('submit', function (e) { e.preventDefault(); });
@@ -1106,8 +1116,8 @@
       '<div class="grow"><b class="where">ด่าน ' + (r + 1) + ' ข้อ ' + (i + 1) + '/' + rd.items.length + '</b></div>' +
       '<span class="stat" title="คะแนน">คะแนน <b>' + fmt(sc.earned) + '</b>/' + sc.max + '</span>' +
       '<button class="stat btn-wrong" title="ดูข้อที่ผิด">ผิด <b>' + totalWrong() + '</b> ครั้ง</button>' +
-      '<button class="btn ghost sm icon-btn btn-rules" title="เกณฑ์การให้คะแนน" aria-label="ดูเกณฑ์การให้คะแนน">📋</button>' +
-      '<button class="btn ghost sm icon-btn" id="btn-sound" title="เปิด/ปิดเสียง">' + (state.muted ? '🔇' : '🔊') + '</button></div>' +
+      '<button class="btn ghost sm icon-btn btn-rules" title="เกณฑ์การให้คะแนน" aria-label="ดูเกณฑ์การให้คะแนน">' + barIcon('rules') + '</button>' +
+      '<button class="btn ghost sm icon-btn" id="btn-sound" title="เปิด/ปิดเสียง">' + soundIcon() + '</button></div>' +
       '<section class="cmp round-' + T + '"><div class="q-steps">' + steps + '</div>' + body + '</section>';
 
     $('#cmp-exit').addEventListener('click', function () {
@@ -1115,7 +1125,7 @@
       popup({ title: 'ออกจากโหมดเปรียบเทียบ?', body: '<p>ความคืบหน้าจะหายไป</p>',
         buttons: [{ label: 'เล่นต่อ', cls: 'ghost' }, { label: 'ออก', cls: 'bad', onClick: function () { renderHome(); show('home'); } }] });
     });
-    $('#btn-sound').addEventListener('click', function () { state.muted = !state.muted; this.textContent = state.muted ? '🔇' : '🔊'; });
+    $('#btn-sound').addEventListener('click', function () { state.muted = !state.muted; this.innerHTML = soundIcon(); });
     var nx = $('#cmp-next');
     if (nx) {
       nx.addEventListener('click', function () {

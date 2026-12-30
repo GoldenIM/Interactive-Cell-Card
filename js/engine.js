@@ -243,7 +243,7 @@
       if (f.status !== 'open') return;
       var val = answers[key], ok;
       if (typeof val === 'boolean') {          // ผลจากมินิเกม: true = สำเร็จ, false = พลาด
-        ok = val; val = ok ? '🎮 มินิเกม (สำเร็จ)' : '🎮 มินิเกม (พลาด)';
+        ok = val; val = ok ? 'มินิเกม (สำเร็จ)' : 'มินิเกม (พลาด)';
       } else if (val && typeof val === 'object') {   // การ์ดที่ลากมาวาง: { card: id ของส่วนประกอบ, text }
         ok = val.card === org.id; val = String(val.text || val.card);
       } else {
