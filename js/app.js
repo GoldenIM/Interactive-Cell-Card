@@ -190,18 +190,14 @@
     }
     return d + 'Z';
   }
-  var STAR_OUT = roundStarPath(20, 21.6, 18.2, 9.6, 0.32), STAR_IN = roundStarPath(20, 21.2, 14.6, 7.9, 0.32);
+  var STAR_OUT = roundStarPath(20, 21.6, 18.2, 9.6, 0.32);
   var starSeq = 0;
   function cuteStar(on, cls) {
     var id = 'st' + (++starSeq), body;
     if (on) {
-      body = '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffa41b"/></linearGradient>' +
-        '<radialGradient id="' + id + 'b" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fffbe0" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>' +
+      body = '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffa41b"/></linearGradient></defs>' +
         '<path d="' + STAR_OUT + '" fill="#f08c00"/>' +                                            // ขอบส้มเข้ม
-        '<path d="' + STAR_OUT + '" fill="url(#' + id + 'a)" transform="translate(20 21.6) scale(.9) translate(-20 -21.6)"/>' +
-        '<path d="' + STAR_IN + '" fill="url(#' + id + 'b)"/>' +                                   // แสงนุ่มด้านใน
-        '<ellipse cx="13.4" cy="13.6" rx="3.4" ry="1.8" fill="#fff" opacity=".85" transform="rotate(-38 13.4 13.6)"/>' +
-        '<circle cx="11.2" cy="17.6" r=".9" fill="#fff" opacity=".8"/>';
+        '<path d="' + STAR_OUT + '" fill="url(#' + id + 'a)" transform="translate(20 21.6) scale(.9) translate(-20 -21.6)"/>';
     } else {
       body = '<path d="' + STAR_OUT + '" fill="#e3f1fb" stroke="#8fb4d0" stroke-width="1.6" stroke-linejoin="round"/>';
     }
