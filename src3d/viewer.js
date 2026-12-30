@@ -63,8 +63,22 @@ function loadModel(type) {
   return p;
 }
 
+let canRun = null;   // ตรวจครั้งเดียวแล้วคืนหน่วยความจำ: สร้าง context ซ้ำ ๆ จะทำให้เบราว์เซอร์ตัดเซลล์หลักทิ้ง
 function supported() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  if (canRun !== null) return canRun;
+  try {
+    const c = document.createElement('canvas'), gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'));
+    canRun = !!gl; const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+  } catch (e) { canRun = false; }
+  return canRun;
+}
+// แสงแวดล้อม ถ้าการ์ดจอรีเซ็ตกลางเกมจะสร้างใหม่ให้ (ไม่งั้นภาพจะมืด)
+function lightRoom(renderer, scene, k, done) {
+  let pm = null, rt = null;
+  const make = () => { pm = new THREE.PMREMGenerator(renderer); rt = pm.fromScene(new RoomEnvironment(), 0.04); scene.environment = rt.texture; scene.environmentIntensity = k; };
+  make();
+  renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(() => { make(); if (done) done(); }, 0));
+  return { dispose() { rt.dispose(); pm.dispose(); } };
 }
 
 function mount(el, type, opts) {
@@ -86,9 +100,7 @@ function build(el, type, gltf, opts) {
   el.insertBefore(canvas, el.firstChild);
 
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = ENV_INTENSITY;
+  const pm = lightRoom(renderer, scene, ENV_INTENSITY, () => { dirty = true; });
   const sun = new THREE.DirectionalLight(0xffffff, SUN); sun.position.set(2, 3, 2); scene.add(sun);
 
   // ใช้ scene ที่โหลดไว้ซ้ำไม่ได้ (โหนดผูกกับ parent เดียว) จึงโคลนโมเดลพร้อมวัสดุ
@@ -321,12 +333,14 @@ function build(el, type, gltf, opts) {
     if (hit && opts.onPick) opts.onPick(hit.object.userData.part, e);
   });
 
+  let paused = false;   // หยุดวาดเซลล์ใหญ่ขณะเปิดการ์ด ให้เครื่องแรงน้อยลื่น
   const clock = new THREE.Clock();
   const FLASH = new THREE.Color();
   function frame() {
     if (!alive) return;
     if (!el.isConnected) { api.dispose(); return; }
     requestAnimationFrame(frame);
+    if (paused) { clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), 0.1);
     resize();
     if (!controls.autoRotate && performance.now() - lastTouch > 6000 && lastTouch) controls.autoRotate = true;
@@ -376,6 +390,7 @@ function build(el, type, gltf, opts) {
   const api = {
     type,
     hasPart: (id) => !!parts[id],
+    pause(on) { paused = on; dirty = true; },
     setHidden(ids) { Object.keys(parts).forEach((id) => setHiddenPart(id, ids.indexOf(id) !== -1)); dirty = true; },
     reveal(id, color) {
       const p = parts[id]; if (!p) return;
@@ -413,64 +428,170 @@ function build(el, type, gltf, opts) {
   return api;
 }
 
-// ---- ภาพนิ่งจากโมเดล (ใช้สร้างไอคอน/ภาพเซลล์ให้หน้าตาและสีตรงกับไฟล์) -> Promise<dataURL>
-// opts: { only: id ชิ้นเดียว | null = ทั้งเซลล์, sil: true = ภาพเงา, size: px, dir: [x,y,z], fill: สัดส่วนกรอบ }
+// ================= ชิ้นส่วนเดี่ยว (การ์ดคำถาม / ไอคอน) =================
+// จัดฉากแบบสตูดิโอ: แสงหลัก + แสงขอบ + เงานุ่มใต้ชิ้น ผิวเคลือบเงา ใช้ทั้งโมเดลหมุนได้ในการ์ด และภาพนิ่ง img/3d
+const PART = {   // member = ใช้ตัวแทนชิ้นเดียว, dir = มุมกล้อง, fill = ขนาดในกรอบ (น้อย = ใหญ่ขึ้น), turn = องศาเริ่มต้น
+  nucleus: { dir: [0, 0.75, 1], fill: 0.86 },
+  mitochondria: { member: 'Mitochondrion_1', dir: [0, 1, 1.05], fill: 0.84, long: true },
+  chloroplast: { member: 'Chloroplast_1', dir: [0, 1, 1.05], fill: 0.84, long: true },
+  ribosome: { dir: [0, 0.45, 1], fill: 0.86 },
+  er: { dir: [0, 1, 0.8], fill: 0.86 }, golgi: { dir: [0, 0.9, 0.9], fill: 0.86 },
+  vacuole: { dir: [0, 0.6, 1], fill: 0.9 }, cytoplasm: { dir: [0, 0.75, 1], fill: 0.93 },
+  membrane: { dir: [0, 0.85, 1], fill: 0.93 }, cellwall: { dir: [0, 0.85, 1], fill: 0.93 },
+  centriole: { member: 'Centrioles', dir: [0.3, 0.8, 1], fill: 0.95 }
+};
+// ไรโบโซมในเซลล์เล็กเป็นจุด เมื่อขยายเดี่ยว ๆ จึงปั้นให้เห็นหน่วยย่อยใหญ่ + เล็กประกบกัน
+function ribosomeGroup() {
+  const g = new THREE.Group();
+  const lump = (r, seed, color) => {
+    const geo = new THREE.IcosahedronGeometry(r, 24), p = geo.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i); const n = v.clone().normalize();
+      const k = 1 + 0.055 * Math.sin(n.x * 5 + seed) * Math.sin(n.y * 6 + seed * 2) + 0.045 * Math.sin(n.z * 8 + seed * 3) * Math.cos(n.x * 7 - seed);
+      v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.4 }));
+  };
+  [[0, 0, 0, 1, 0], [-1.75, -0.35, -0.9, 0.62, 0.5], [1.7, -0.3, -0.8, 0.68, -0.4]].forEach((a, i) => {
+    const one = new THREE.Group(), big = lump(1, i + 1, 0xb9713a), small = lump(0.72, i + 4, 0xe3a067);
+    big.scale.set(1.12, 0.86, 1); small.scale.set(1.2, 0.72, 1); small.position.y = 0.98; one.add(big, small);
+    one.position.set(a[0], a[1], a[2]); one.scale.setScalar(a[3]); one.rotation.z = a[4]; g.add(one);
+  });
+  return g;
+}
+// ผนังเซลล์: พื้นด้านในของไฟล์ลดรูปจนเป็นรอยแหว่ง จึงใช้ขอบจากไฟล์ + ผิวถาดจากเยื่อหุ้ม (รูปทรงเดียวกัน) ปรับขนาดเป็นผิวนอก/ใน
+function wallGroup(src, wall) {
+  const g = new THREE.Group(), box = new THREE.Box3().setFromObject(wall), parts = [];
+  wall.traverse((o) => { if (o.isMesh) parts.push(o); });
+  const mem = src.getObjectByName('Cell_Membrane'), mb = new THREE.Box3().setFromObject(mem);
+  const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), ms = mb.getSize(new THREE.Vector3()), mc = mb.getCenter(new THREE.Vector3());
+  const t = s.x * 0.035;
+  [0, 1].forEach((inner) => {
+    const m = mem.clone(true), h = new THREE.Group(); mem.matrixWorld.decompose(m.position, m.quaternion, m.scale); m.position.sub(mc); h.add(m);
+    h.scale.set((s.x - inner * 2 * t) / ms.x, (s.y - inner * t) / ms.y, (s.z - inner * 2 * t) / ms.z); h.position.copy(c); if (inner) h.position.y += t / 2;
+    m.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: inner ? 0xb4ea74 : 0x86d63c, roughness: 0.4 }); });
+    g.add(h);
+  });
+  const rim = parts.find((o) => /Cut/.test(o.material.name)); if (rim) { const q = rim.clone(); rim.updateWorldMatrix(true, false); rim.matrixWorld.decompose(q.position, q.quaternion, q.scale); g.add(q); }
+  return g;
+}
+function studio(renderer) {
+  const scene = new THREE.Scene(), pm = lightRoom(renderer, scene, 0.55);
+  const key = new THREE.DirectionalLight(0xfff6e8, 1.9); key.position.set(-2.2, 3.4, 2.2);
+  const rim = new THREE.DirectionalLight(0xcfeaff, 1.1); rim.position.set(3, 1.2, -2.4);
+  scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xbfdcf0, 0.5));
+  return { scene, pm };
+}
+function buildPart(gltf, type, id, sil) {
+  const spec = PART[id] || {}, group = new THREE.Group();
+  let obj;
+  if (id === 'ribosome') obj = ribosomeGroup();
+  else {
+    const src = gltf.scene; src.updateMatrixWorld(true);
+    const node = src.getObjectByName(spec.member || NODES[type][id]); if (!node) throw new Error('no part ' + id);
+    obj = node.clone(true); node.matrixWorld.decompose(obj.position, obj.quaternion, obj.scale);
+    if (id === 'cellwall') obj = wallGroup(src, obj);
+  }
+  const mats = [];
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    const one = (m) => {
+      const n = sil ? new THREE.MeshStandardMaterial({ color: SIL_COLOR, emissive: SIL_GLOW, emissiveIntensity: 0.3, roughness: 0.9 })
+        : new THREE.MeshPhysicalMaterial({ color: m.color.clone(), map: m.map || null, vertexColors: !!m.vertexColors, roughness: Math.max(0.32, m.roughness), metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.22 });
+      // ไซโทพลาซึม/แวคิวโอล/เยื่อหุ้ม: ใสเล็กน้อยแต่ไม่ซ้อนกันจนเป็นรอยสามเหลี่ยม
+      n.side = THREE.DoubleSide; mats.push(n); return n;
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+  });
+  const inner = new THREE.Group(); inner.add(obj); inner.updateMatrixWorld(true);
+  let box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
+  if (spec.long) {   // วางแนวยาวให้ขนานกับจอ
+    const pts = []; obj.traverse((o) => { if (o.isMesh) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) pts.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); } });
+    let mx = 0, mz = 0; pts.forEach((p) => { mx += p.x / pts.length; mz += p.z / pts.length; });
+    let a = 0, b = 0, c = 0; pts.forEach((p) => { const x = p.x - mx, z = p.z - mz; a += x * x; b += x * z; c += z * z; });
+    inner.rotation.y = 0.5 * Math.atan2(2 * b, a - c) - 0.35;
+    inner.updateMatrixWorld(true); box = new THREE.Box3().setFromObject(inner); size = box.getSize(size);
+  }
+  inner.position.sub(box.getCenter(new THREE.Vector3()));
+  const R = size.length() / 2; group.add(inner); group.scale.setScalar(1 / R);
+  // เงานุ่มใต้ชิ้น
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const x = cv.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(30,80,125,.42)'); gr.addColorStop(0.55, 'rgba(30,80,125,.2)'); gr.addColorStop(1, 'rgba(30,80,125,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv), shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -size.y / R / 2 - 0.07; shadow.scale.set(size.x / R * 1.12, size.z / R * 1.12, 1); shadow.renderOrder = -1;
+  const all = new THREE.Group(); all.add(group); if (!sil) all.add(shadow);
+  return { all, group, spec, dispose() { mats.forEach((m) => m.dispose()); tex.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); if (id === 'ribosome') obj.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); } };
+}
+function placeCamera(cam, spec) {
+  cam.position.fromArray(spec.dir || [0, 0.8, 1]).normalize().multiplyScalar((spec.fill || 0.8) / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)));
+  cam.lookAt(0, 0, 0);
+}
+function tune(r) { r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0x000000, 0); return r; }
+
+// โมเดลเดี่ยวหมุนได้ในการ์ด: ใช้ canvas เดียวตลอดเกม ย้ายไปใส่กรอบใหม่ได้โดยไม่โหลดซ้ำ
+let live = null;
+function part(el, type, id) {
+  const key = type + ':' + id;
+  if (live && live.key === key && live.cur) { live.set(key, live.cur); live.attach(el); return Promise.resolve(); }
+  return loadModel(type).then((gltf) => {
+    if (!el.isConnected) return;
+    if (!live) {
+      const r = tune(new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }));
+      r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.domElement.className = 'part-canvas';
+      const st = studio(r), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50), ctl = new OrbitControls(cam, r.domElement);
+      ctl.enableZoom = ctl.enablePan = false; ctl.enableDamping = true;
+      let run = false, t0 = 0, w = 0, el0 = null;
+      live = { key: '', cur: null,
+        attach(e) { el0 = e; e.appendChild(r.domElement); e.classList.add('has3d'); w = 0; if (!run) { run = true; requestAnimationFrame(loop); } },
+        set(k, p) {
+          if (live.cur && live.cur !== p) { st.scene.remove(live.cur.all); live.cur.dispose(); }
+          live.key = k; live.cur = p; st.scene.add(p.all); placeCamera(cam, p.spec); ctl.target.set(0, 0, 0); ctl.update(); t0 = performance.now();
+        } };
+      const loop = (t) => {
+        const c = r.domElement;
+        if (!c.isConnected || !c.offsetParent) { run = false; return; }
+        requestAnimationFrame(loop);
+        const n = el0.clientWidth; if (n && n !== w) { w = n; r.setSize(n, n, false); }
+        live.cur.group.rotation.y = Math.sin((t - t0) / 1500) * 0.55;   // โยกช้า ๆ ให้เห็นมิติ โดยไม่หันหลังให้เด็ก
+        ctl.update(); r.render(st.scene, cam);
+      };
+    }
+    live.set(key, buildPart(gltf, type, id, false)); live.attach(el);
+  });
+}
+
+// ภาพนิ่ง -> Promise<dataURL>  opts: { only: id ชิ้นเดียว | null = ทั้งเซลล์, sil: ภาพเงา, size: px, dir, fill }
 let snapR = null;
 function snapshot(type, opts) {
   opts = opts || {};
   return loadModel(type).then((gltf) => {
     const size = opts.size || 512;
-    if (!snapR) {
-      snapR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-      snapR.outputColorSpace = THREE.SRGBColorSpace; snapR.toneMapping = THREE.NeutralToneMapping;
-    }
-    snapR.setPixelRatio(1); snapR.setSize(size, size, false);
-    const scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(snapR);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = ENV_INTENSITY;
-    const sun = new THREE.DirectionalLight(0xffffff, SUN); sun.position.set(2, 3, 2); scene.add(sun);
-    const model = gltf.scene.clone(true);
-    const tissue = model.getObjectByName('Tissue'); if (tissue) tissue.visible = false;
-    scene.add(model); model.updateMatrixWorld(true);
-    const root = model.getObjectByName(ROOT[type]) || model;
-    let target = root;
-    const sil = new THREE.MeshStandardMaterial({ color: SIL_COLOR, emissive: SIL_GLOW, emissiveIntensity: 0.35, roughness: 0.9, metalness: 0, envMapIntensity: 0.25 });
+    if (!snapR) snapR = tune(new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
+    snapR.setPixelRatio(1); snapR.setSize(size * 2, size * 2, false);
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
+    let st, made = null;
     if (opts.only) {
-      target = model.getObjectByName(opts.member || NODES[type][opts.only]);
-      if (!target) throw new Error('no part ' + opts.only);
-      const keep = new Set(); target.traverse((o) => keep.add(o));
-      model.traverse((o) => { if (o.isMesh && !keep.has(o)) o.visible = false; });
+      st = studio(snapR); made = buildPart(gltf, type, opts.only, opts.sil); st.scene.add(made.all); placeCamera(cam, made.spec);
+    } else {
+      const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(snapR); st = { scene, pm };
+      scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = ENV_INTENSITY;
+      const sun = new THREE.DirectionalLight(0xffffff, SUN); sun.position.set(2, 3, 2); scene.add(sun);
+      const model = gltf.scene.clone(true), tissue = model.getObjectByName('Tissue'); if (tissue) tissue.visible = false;
+      scene.add(model); model.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(model.getObjectByName(ROOT[type]) || model), c = box.getCenter(new THREE.Vector3()), R = box.getSize(new THREE.Vector3()).length() / 2;
+      cam.near = R * 0.05; cam.far = R * 30; cam.updateProjectionMatrix();
+      cam.position.copy(c).add(new THREE.Vector3().fromArray(opts.dir || [0, 0.8, 1]).normalize().multiplyScalar(R / Math.sin(THREE.MathUtils.degToRad(15)) * (opts.fill || 0.98))); cam.lookAt(c);
     }
-    if (opts.sil) target.traverse((o) => {
-      if (!o.isMesh) return;
-      const one = (m) => { const c = sil.clone(); c.side = m.side; if (m.transparent) { c.transparent = true; c.opacity = Math.min(0.85, Math.max(0.45, m.opacity * 1.6)); c.depthWrite = false; } return c; };
-      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
-    });
-    // ไอคอน: วัสดุโปร่งใสเข้มขึ้นให้มองเห็นรูปทรงบนพื้นสี
-    if (opts.boost && !opts.sil) target.traverse((o) => {
-      if (!o.isMesh) return;
-      const one = (m) => { if (!m.transparent) return m; const c = m.clone(); c.opacity = Math.max(opts.boost, m.opacity); return c; };
-      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
-    });
-    const box = new THREE.Box3();
-    target.traverse((o) => { if (o.isMesh && o.visible) box.expandByObject(o); });
-    let c = box.getCenter(new THREE.Vector3()), R = box.getSize(new THREE.Vector3()).length() / 2;
-    if (opts.zoom) { // ซูมเข้าบางส่วน (เช่น ไรโบโซมที่กระจายทั้งเซลล์) รอบจุดยอดจริง
-      let m = null; target.traverse((o) => { if (!m && o.isMesh) m = o; });
-      const pos = m.geometry.attributes.position;
-      c = new THREE.Vector3().fromBufferAttribute(pos, Math.floor(pos.count * (opts.zoomAt || 0.5))).applyMatrix4(m.matrixWorld);
-      R *= opts.zoom;
-    }
-    const cam = new THREE.PerspectiveCamera(30, 1, R * 0.05, R * 30);
-    const dir = new THREE.Vector3().fromArray(opts.dir || [0.0, 0.8, 1.0]).normalize();
-    cam.position.copy(c).add(dir.multiplyScalar(R / Math.sin(THREE.MathUtils.degToRad(15)) * (opts.fill || 0.98)));
-    cam.lookAt(c);
-    snapR.setClearColor(0x000000, 0);
-    snapR.render(scene, cam);
-    const url = snapR.domElement.toDataURL(opts.mime || 'image/png');
-    pm.dispose(); sil.dispose();
-    return url;
+    snapR.render(st.scene, cam);
+    // เรนเดอร์ใหญ่ 2 เท่าแล้วย่อ ขอบจึงเรียบ
+    const out = document.createElement('canvas'); out.width = out.height = size;
+    const x = out.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(snapR.domElement, 0, 0, size, size);
+    st.pm.dispose(); if (made) made.dispose();
+    return out.toDataURL(opts.mime || 'image/png', 0.9);
   });
 }
 
-window.Viewer3D = { supported, mount, preload: loadModel, snapshot };
+window.Viewer3D = { supported, mount, part, preload: loadModel, snapshot };

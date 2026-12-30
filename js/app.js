@@ -500,10 +500,10 @@
         inner = '<span class="no">' + q.label + '</span>' + (st === 'started' ? '<span class="q">ทำต่อ</span>' : '');
         label += st === 'started' ? ' (ทำค้างไว้)' : ' (ยังไม่เปิด)';
       } else if (st === 'pass' || st === 'ppass') {
-        inner = '<span class="corner">' + q.label + '</span>' + Art.icon(o.id, 'color') + flask(st === 'pass' ? q.score / g.maxPerQuestion : 1);
+        inner = '<span class="corner">' + q.label + '</span>' + Art.icon(o.id, 'color');
         label += ' ' + o.nameTh + (st === 'pass' ? ' ผ่าน' : ' ผ่านนอกรอบ');
       } else {
-        inner = '<span class="corner">' + q.label + '</span>' + Art.icon(o.id, 'sil') + flask(0);
+        inner = '<span class="corner">' + q.label + '</span>' + Art.icon(o.id, 'sil');
         label += ' ยังไม่ผ่าน';
       }
       var dim = practice && st !== 'fail';
@@ -590,12 +590,14 @@
 
   function openModal() {
     $('#modal').hidden = false;
+    if (state.v3) state.v3.pause(true);
     document.body.style.overflow = 'hidden';
   }
   function closeModal(force) {
     var m = state.modal;
     if (!force && m && !m.closable && m.phase === 'ask') return;
     $('#modal').hidden = true;
+    if (state.v3) state.v3.pause(false);
     $('#popup').hidden = true;
     document.body.style.overflow = '';
     state.modal = null;
@@ -744,7 +746,13 @@
       m.field = firstOpenKey();
       if (m.field) { renderQuestion(); focusFirstOpen(); } else finishQuestion();
     });
+    showPart3D($('.sil-box'), o.id);
     initScratch();
+  }
+  // โมเดล 3 มิติของชิ้นนี้ในกรอบ ลากหมุนได้ (ระหว่างโหลดหรือเครื่องไม่มี WebGL จะเห็นภาพนิ่งแทน)
+  function showPart3D(box, id) {
+    if (!box || !state.view3d || !window.Viewer3D || !Viewer3D.supported()) return;
+    Viewer3D.part(box, state.game.cellType, id).catch(function (e) { if (window.console) console.error(e); });
   }
 
   /* ---------- มินิเกมภารกิจ (แทนการพิมพ์ช่องหน้าที่) ---------- */
@@ -875,6 +883,7 @@
       '<ul class="slots">' + rows + '</ul>' +
       '<p class="func">' + esc(o.function) + '</p>' +
       '<div class="q-actions">' + btns + '</div></div></div>';
+    if (showColor) showPart3D($('.big-icon'), o.id);
     bindModalCommon();
     $('#q-claim').addEventListener('click', dismiss);
     var rt = $('#q-retry');

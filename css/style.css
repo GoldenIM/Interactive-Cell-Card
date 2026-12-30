@@ -95,9 +95,8 @@ b { font-weight: 600; }
 .tile.started { background: var(--sun); box-shadow: 0 .22rem 0 #d99a1e; }
 .tile.pass, .tile.ppass { background: var(--ok-bg); box-shadow: 0 .22rem 0 #8fd3b0; }
 .tile.fail { background: var(--no-bg); box-shadow: 0 .22rem 0 #eab0bb; }
-.tile .org-icon { width: 3.4rem; height: 3.4rem; }
-.tile .corner { position: absolute; top: .1rem; left: .4rem; font-size: 1.2rem; font-weight: 600; }
-.tile .flask { position: absolute; right: -.2rem; bottom: -.2rem; width: 2.2rem; height: 2.2rem; background: #fff; border-radius: 50%; }
+.tile .org-icon { width: 3.5rem; height: 3.5rem; margin: .5rem 0 0 .5rem; }
+.tile .corner { position: absolute; top: .1rem; left: .4rem; font-size: 1.2rem; font-weight: 600; z-index: 1; }
 .tile.dim { opacity: .4; pointer-events: none; }
 .side .actions { display: grid; gap: .5rem; margin-top: .7rem; }
 .side .actions:empty { display: none; }
@@ -160,8 +159,12 @@ b { font-weight: 600; }
 .q-steps { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
 .q-step { padding: .1rem .9rem; border-radius: 99px; background: #fff; border: .13rem solid var(--line); font-size: 1.25rem; font-weight: 500; }
 .q-step.on { background: var(--sun); border-color: var(--sun); }
-.sil-box, .big-icon { position: relative; width: 100%; aspect-ratio: 1; border-radius: 1.2rem; overflow: hidden; background: #fff; }
+.sil-box, .big-icon { position: relative; width: 100%; aspect-ratio: 1; border-radius: 1.2rem; overflow: hidden; background: radial-gradient(circle at 50% 42%, #fff 30%, #e6f5ff); }
 .sil-box .org-icon, .big-icon .org-icon { width: 100%; height: 100%; display: block; }
+.part-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; z-index: 1; cursor: grab; touch-action: none; }
+.part-canvas:active { cursor: grabbing; }
+.has3d > .org-icon { visibility: hidden; }
+.has3d .confetti { z-index: 2; }
 .sil-box .scratch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; cursor: grab; touch-action: none; transition: opacity .5s; }
 .sil-box .scratch.gone { opacity: 0; pointer-events: none; }
 .field { display: grid; gap: .7rem; justify-items: start; }
