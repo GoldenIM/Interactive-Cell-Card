@@ -6421,16 +6421,9 @@ uniform float uTime;`).replace("#include <normal_fragment_maps>",["#include <nor
         '<path d="' + STAR_OUT + '" fill="url(#' + id + 'a)" transform="translate(20 21.6) scale(.9) translate(-20 -21.6)"/>' +
         '<path d="' + STAR_IN + '" fill="url(#' + id + 'b)"/>' +                                   // แสงนุ่มด้านใน
         '<ellipse cx="13.4" cy="13.6" rx="3.4" ry="1.8" fill="#fff" opacity=".85" transform="rotate(-38 13.4 13.6)"/>' +
-        '<circle cx="11.2" cy="17.6" r=".9" fill="#fff" opacity=".8"/>' +
-        '<ellipse cx="16.3" cy="21.6" rx="1.75" ry="2.1" fill="#4a2c0f"/><ellipse cx="23.7" cy="21.6" rx="1.75" ry="2.1" fill="#4a2c0f"/>' +
-        '<circle cx="16.9" cy="20.8" r=".7" fill="#fff"/><circle cx="24.3" cy="20.8" r=".7" fill="#fff"/>' +
-        '<path d="M17.8 24.9 Q20 27.4 22.2 24.9 Q20 25.8 17.8 24.9Z" fill="#c2410c" stroke="#4a2c0f" stroke-width=".9" stroke-linejoin="round"/>' +
-        '<ellipse cx="12.9" cy="25" rx="2.1" ry="1.2" fill="#ff6b9d" opacity=".65"/><ellipse cx="27.1" cy="25" rx="2.1" ry="1.2" fill="#ff6b9d" opacity=".65"/>';
+        '<circle cx="11.2" cy="17.6" r=".9" fill="#fff" opacity=".8"/>';
     } else {
-      body = '<path d="' + STAR_OUT + '" fill="#fff" stroke="#8fb4d0" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<ellipse cx="13.6" cy="14" rx="2.8" ry="1.4" fill="#d8f0ff" transform="rotate(-38 13.6 14)"/>' +
-        '<path d="M14.6 21.8 Q16.3 23.2 18 21.8 M22 21.8 Q23.7 23.2 25.4 21.8" fill="none" stroke="#8fb4d0" stroke-width="1.1" stroke-linecap="round"/>' +
-        '<path d="M18.6 25.4 Q20 26.2 21.4 25.4" fill="none" stroke="#8fb4d0" stroke-width="1" stroke-linecap="round"/>';
+      body = '<path d="' + STAR_OUT + '" fill="#e3f1fb" stroke="#8fb4d0" stroke-width="1.6" stroke-linejoin="round"/>';
     }
     return '<svg class="cute-star ' + (on ? 'on' : 'off') + (cls ? ' ' + cls : '') + '" viewBox="0 0 40 40" aria-hidden="true">' + body + '</svg>';
   }
