@@ -779,34 +779,61 @@
     bindModalCommon();
   }
 
+  // หน้าการ์ดขูด: เลนส์กล้องจุลทรรศน์กับเซลล์รอบ ๆ โทนฟ้าสว่าง
+  function drawCover(x, S) {
+    var g = x.createLinearGradient(0, 0, S * .4, S);
+    g.addColorStop(0, '#d9f2ff'); g.addColorStop(.55, '#a8deff'); g.addColorStop(1, '#7cc8fa');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    function blob(cx, cy, r, rot, fill, line, core) {   // เซลล์ทรงมนขอบหยัก
+      x.save(); x.translate(cx, cy); x.rotate(rot); x.beginPath();
+      for (var i = 0; i <= 60; i++) { var a = i / 60 * Math.PI * 2, k = r * (1 + .07 * Math.sin(3 * a) + .05 * Math.cos(2 * a)); x.lineTo(Math.cos(a) * k * 1.1, Math.sin(a) * k * .92); }
+      x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = 4; x.strokeStyle = line; x.stroke();
+      x.beginPath(); x.arc(r * .16, r * .08, r * .34, 0, 7); x.fillStyle = core; x.fill();
+      x.beginPath(); x.arc(r * .24, r * .02, r * .12, 0, 7); x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
+      [[-.55, -.3], [-.4, .45], [.6, -.45]].forEach(function (p) { x.beginPath(); x.arc(p[0] * r, p[1] * r, r * .09, 0, 7); x.fillStyle = core; x.fill(); });
+      x.restore();
+    }
+    blob(30, 40, 46, .3, '#c9f3dc', '#fff', '#7fd9ab');
+    blob(276, 66, 40, 2.1, '#ffdfe6', '#fff', '#ff9fb2');
+    blob(24, 232, 34, 1.2, '#fff0bf', '#fff', '#ffce54');
+    blob(284, 244, 44, -.5, '#cfe6ff', '#fff', '#7db4f5');
+    // เลนส์
+    x.save(); x.shadowColor = 'rgba(20,90,150,.28)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
+    x.beginPath(); x.arc(150, 126, 90, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
+    g = x.createRadialGradient(130, 98, 10, 150, 126, 78);
+    g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#cdeaff');
+    x.beginPath(); x.arc(150, 126, 77, 0, 7); x.fillStyle = g; x.fill();
+    x.beginPath(); x.arc(150, 126, 66, Math.PI * 1.08, Math.PI * 1.42); x.lineWidth = 8; x.lineCap = 'round'; x.strokeStyle = '#fff'; x.stroke();
+    g = x.createLinearGradient(0, 70, 0, 180); g.addColorStop(0, '#2f9bf0'); g.addColorStop(1, '#1268b8');
+    x.fillStyle = g; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = '600 124px Mitr, sans-serif'; x.fillText('?', 150, 170);
+    function star(cx, cy, r, col) { x.beginPath(); for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2 - Math.PI / 2, b = a + Math.PI / 2; if (!i) x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + Math.cos(b) * r, cy + Math.sin(b) * r); } x.fillStyle = col; x.fill(); }
+    star(236, 32, 15, '#ffc93c'); star(58, 112, 11, '#fff'); star(250, 160, 12, '#fff'); star(66, 186, 13, '#ffc93c');
+  }
+
   /* ---------- ขูดเผยภาพ (เฉพาะตอนไม่จับเวลา: Easy / Medium / ทำนอกรอบ) ---------- */
   function initScratch() {
     var m = state.modal, g = state.game;
     if (!m || m.revealed) return;
     if (LV[g.level].timed && !m.practice) return;          // Hard รอบจริงเวลาเดิน ไม่ขูด
     var box = $('.sil-box'); if (!box || $('.scratch', box)) return;
-    var S = 300, c = document.createElement('canvas');
-    c.width = c.height = S; c.className = 'scratch'; box.appendChild(c);
-    var ctx = c.getContext('2d');
-    var gr = ctx.createLinearGradient(0, 0, S, S);
-    gr.addColorStop(0, '#7fd0ff'); gr.addColorStop(.5, '#4db4f5'); gr.addColorStop(1, '#2f93dc');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, S, S);
-    ctx.globalAlpha = .18; ctx.fillStyle = '#fff';
-    for (var i = 0; i < 60; i++) { ctx.beginPath(); ctx.arc(Math.random() * S, Math.random() * S, 2 + Math.random() * 6, 0, 7); ctx.fill(); }
-    ctx.globalAlpha = .9; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-    ctx.font = '600 130px Mitr, sans-serif'; ctx.fillText('?', S / 2, S / 2 + 26);
-    ctx.fillStyle = '#0f3557'; ctx.font = '600 38px Mitr, sans-serif'; ctx.fillText('ขูดเพื่อดูภาพ', S / 2, S - 34);
+    var S = 300, Q = 2, c = document.createElement('canvas');   // Q = ความละเอียดเผื่อจอโปรเจกเตอร์
+    c.width = c.height = S * Q; c.className = 'scratch'; box.appendChild(c);
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.scale(Q, Q); drawCover(ctx, S);
+    var tip = document.createElement('div'); tip.className = 'scratch-tip';
+    tip.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 26V9.5a4 4 0 0 1 8 0V21l11.2 2.6c2.8.7 4.6 3.3 4.2 6.2l-1.2 8.4C38.7 42 35.6 45 31.8 45H25c-2.4 0-4.6-1-6.2-2.8L8.6 31.1a3.7 3.7 0 0 1 5.300-5.200z" fill="#ffd9b8" stroke="#0f3557" stroke-width="3" stroke-linejoin="round"/></svg><span>ขูดเพื่อดูภาพ</span>';
+    box.appendChild(tip);
     var rb = $('#q-reveal');
     function reveal() {
       if (m.revealed) return; m.revealed = true;
-      c.classList.add('gone'); if (rb) rb.hidden = true;
-      setTimeout(function () { c.remove(); }, 600);
+      c.classList.add('gone'); tip.classList.add('gone'); if (rb) rb.hidden = true;
+      setTimeout(function () { c.remove(); tip.remove(); }, 600);
       Sound.play('ok');
     }
     if (rb) { rb.hidden = false; rb.addEventListener('click', reveal); }
     var down = false, last = null, n = 0;
     function pt(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S]; }
-    c.addEventListener('pointerdown', function (e) { down = true; last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) { /* */ } e.preventDefault(); scratch(e); });
+    c.addEventListener('pointerdown', function (e) { down = true; tip.classList.add('gone'); last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) { /* */ } e.preventDefault(); scratch(e); });
     c.addEventListener('pointermove', function (e) { if (down) scratch(e); });
     c.addEventListener('pointerup', function () { down = false; last = null; check(); });
     c.addEventListener('pointercancel', function () { down = false; last = null; });
@@ -817,8 +844,8 @@
       if (++n % 8 === 0) check();
     }
     function check() {
-      var d = ctx.getImageData(0, 0, S, S).data, clear = 0, tot = 0;
-      for (var k = 3; k < d.length; k += 64) { tot++; if (d[k] < 40) clear++; }
+      var d = ctx.getImageData(0, 0, S * Q, S * Q).data, clear = 0, tot = 0;
+      for (var k = 3; k < d.length; k += 260) { tot++; if (d[k] < 40) clear++; }
       if (clear / tot > 0.42) reveal();
     }
   }
