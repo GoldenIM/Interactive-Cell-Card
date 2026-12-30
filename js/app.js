@@ -427,6 +427,10 @@
       tagRaf = 0; var svg = $('#stage svg'); if (svg && state.v3 && state.game) renderTags(svg);
     });
   }
+  // เปิดม่านหลังโมเดลวาดเฟรมแรกเสร็จแล้ว จะได้ไม่เห็นภาพ 2 มิติหรือกรอบว่างแวบขึ้นมา
+  function showStage(el) {
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('loading3d'); }); });
+  }
   function enter3D() {
     var stage = $('#stage'); if (!stage || state.v3) return;
     var g = state.game, token = ++mountToken;
@@ -434,7 +438,7 @@
     Viewer3D.mount(stage, g.cellType, { onPick: pick3D, onView: queueTags }).then(function (v) {
       if (token !== mountToken || !stage.isConnected || state.game !== g) { v.dispose(); return; }
       state.v3 = v;
-      stage.classList.remove('loading3d'); stage.classList.add('is3d');
+      stage.classList.add('is3d'); showStage(stage);
       if (state.lens) v.setRotate(false);
       var old = $('svg.cell-svg', stage); if (old) old.remove();
       stage.insertAdjacentHTML('beforeend', overlayHtml());
@@ -983,7 +987,7 @@
       if (tok !== sumToken || !st.isConnected || !$('#screen-summary').classList.contains('active')) { v.dispose(); return; }
       if (state.sumV3) state.sumV3.dispose();
       state.sumV3 = v; v.setHidden([]);
-      st.classList.remove('loading3d'); st.classList.add('is3d');
+      st.classList.add('is3d'); showStage(st);
       var old = $('svg.cell-svg', st); if (old) old.remove();
       st.insertAdjacentHTML('beforeend', overlayHtml().replace(' no-tags', ''));
       pins();
@@ -1248,5 +1252,11 @@
   if (params.get('mute') === '1') state.muted = true;
   renderHome();
   if (params.get('autostart') === '1') { if (state.cell === 'compare') startCompare(); else startGame(state.cell, state.level); }
-  else show('home');
+  else {
+    show('home');
+    // โหลดโมเดลรอไว้ตั้งแต่หน้าแรก พอกดเริ่มเกมเซลล์จะขึ้นทันที
+    if (window.Viewer3D && Viewer3D.supported()) setTimeout(function () {
+      Viewer3D.preload('plant').then(function () { return Viewer3D.preload('animal'); }).catch(function () { /* จะลองใหม่ตอนเริ่มเกม */ });
+    }, 600);
+  }
 })();

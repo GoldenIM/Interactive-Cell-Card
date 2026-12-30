@@ -545,7 +545,7 @@ function part(el, type, id) {
       ctl.enableZoom = ctl.enablePan = false; ctl.enableDamping = true;
       let run = false, t0 = 0, w = 0, el0 = null;
       live = { key: '', cur: null,
-        attach(e) { el0 = e; e.appendChild(r.domElement); e.classList.add('has3d'); w = 0; if (!run) { run = true; requestAnimationFrame(loop); } },
+        attach(e) { el0 = e; e.appendChild(r.domElement); e.classList.add('has3d'); w = 0; if (!run) { run = true; loop(performance.now()); } },
         set(k, p) {
           if (live.cur && live.cur !== p) { st.scene.remove(live.cur.all); live.cur.dispose(); }
           live.key = k; live.cur = p; st.scene.add(p.all); placeCamera(cam, p.spec); ctl.target.set(0, 0, 0); ctl.update(); t0 = performance.now();
