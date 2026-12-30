@@ -102,7 +102,7 @@
       '<div class="mg-tray" id="mg-tray">' + items.map(function (it) {
         return '<button type="button" class="mg-chip" data-i="' + it.i + '"><span class="e">' + it.emoji + '</span><span class="t">' + esc(it.label) + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="mg-foot"><button type="button" class="btn ghost sm" id="mg-back">← กลับไปใช้การ์ด</button>' +
+      '<div class="mg-foot"><button type="button" class="btn ghost sm" id="mg-back">← ย้อนกลับ</button>' +
       '<span class="mg-msg" id="mg-msg">ลากไปวางบนออร์แกเนลล์ (หรือแตะสิ่งของ แล้วแตะออร์แกเนลล์)</span></div></div>';
 
     var target = $('#mg-target', card), tray = $('#mg-tray', card), msg = $('#mg-msg', card);

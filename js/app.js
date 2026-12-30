@@ -93,7 +93,8 @@
   function starRuleHtml(got) {
     var c = starLimits();
     return '<div class="rule3">' + [[3, 'ผิดไม่เกิน ' + c[1] + ' ครั้ง'], [2, 'ผิดไม่เกิน ' + c[0] + ' ครั้ง'], [1, 'เล่นจนจบ']].map(function (r) {
-      return '<div class="' + (r[0] === got ? 'me' : '') + '"><span class="st">' + cuteStars(r[0], r[0]) + '</span>' + r[1] + (r[0] === got ? '<b>คุณได้ระดับนี้</b>' : '') + '</div>';
+      var tag = got ? 'button type="button" data-tier="' + r[0] + '" title="แตะเพื่อดูข้อที่ผิด"' : 'div';   // หน้าสรุป: แตะดูข้อที่ผิดเทียบกับเกณฑ์
+      return '<' + tag + ' class="tier' + (r[0] === got ? ' me' : '') + '"><span class="st">' + cuteStars(r[0], r[0]) + '</span>' + r[1] + (r[0] === got ? '<b>คุณได้ระดับนี้</b>' : '') + '</' + tag.split(' ')[0] + '>';
     }).join('') + '</div>';
   }
   // ขวดทดลองบอกผล: r = 1 เต็มขวดสีเขียว ✓ • 0.5 ครึ่งขวดสีเหลือง ✓ • 0 ขวดเปล่าสีแดง ✕
@@ -113,7 +114,7 @@
       ? '<ul class="rules">' + row(1, '<b>ตอบถูก ได้ข้อละ 1 คะแนน</b> ตอบผิดก่อนถูกก็ไม่หักคะแนน') +
         row(0, '<b>ตอบผิดจนครบ ได้ 0 คะแนน</b> แล้วดูเฉลย') + '</ul>' +
         '<p>แยกกลุ่ม ' + CC.COUNTS.sort + ' ข้อ ตอบได้ ' + CC.TRIES.sort + ' ครั้ง<br>จริงหรือไม่จริง ' + CC.COUNTS.tf + ' ข้อ ตอบได้ครั้งเดียว<br>ถามตอบ ' + CC.COUNTS.pick + ' ข้อ ตอบได้ ' + CC.TRIES.pick + ' ครั้ง</p>'
-      : '<p>การ์ดละ 2 คะแนน: ชื่อ 1 หน้าที่ 1 ช่องละตอบได้ 3 ครั้ง ผิดก่อนถูกก็ไม่หักคะแนน</p>' +
+      : '<p>ชิ้นส่วนละ 2 คะแนน: ชื่อ 1 หน้าที่ 1 ช่องละตอบได้ 3 ครั้ง ผิดก่อนถูกก็ไม่หักคะแนน</p>' +
         '<ul class="rules">' + row(1, '<b>2 คะแนน</b> ผ่าน ได้ชิ้นส่วน') + row(0.5, '<b>1 คะแนน</b> ผ่าน ได้ชิ้นส่วน') + row(0, '<b>0 คะแนน</b> ยังไม่ผ่าน ลองใหม่ได้ตอนจบเกม') + '</ul>';
     popup({ title: 'เกณฑ์การให้คะแนน', body: body + '<h4>ยิ่งผิดน้อย ยิ่งได้ดาวมาก</h4>' + starRuleHtml(), wide: true, buttons: [{ label: 'เข้าใจแล้ว', cls: 'ok' }] });
   }
@@ -125,7 +126,14 @@
       x.entries.filter(function (e) { return !e.correct; }).map(function (e) { return '<div>' + (/^🎮/.test(e.value) ? 'เล่นภารกิจพลาด' : 'เลือก <s>' + esc(e.value) + '</s>') + '</div>'; }).join('') +
       (x.status === 'open' ? '<div>ยังตอบอยู่</div>' : '<div class="a">' + (x.status === 'correct' ? 'ตอบถูกในที่สุด: ' : 'เฉลย: ') + esc(answer) + '</div>') + '</div>';
   }
-  function showWrong() {
+  // เทียบจำนวนครั้งที่ผิดกับเกณฑ์ของดาว: จุดเขียว = ยังอยู่ในเกณฑ์, จุดแดง = ส่วนที่เกิน
+  function tierHtml(tier) {
+    var n = totalWrong(), c = starLimits(), max = tier === 3 ? c[1] : tier === 2 ? c[0] : Infinity, dots = '';
+    if (max === Infinity) return '<div class="tier-note"><p>เล่นจนจบได้ 1 ดาวเสมอ ไม่ว่าผิดกี่ครั้ง</p></div>';
+    for (var i = 0; i < Math.max(n, max); i++) dots += '<i class="' + (i >= n ? '' : i < max ? 'in' : 'over') + '"></i>';
+    return '<div class="tier-note"><p>' + tier + ' ดาว ผิดได้ไม่เกิน ' + max + ' ครั้ง <b class="' + (n > max ? 'bad">ผิดเกินไป ' + (n - max) + ' ครั้ง' : 'good">อยู่ในเกณฑ์') + '</b></p><div class="dots" aria-hidden="true">' + dots + '</div></div>';
+  }
+  function showWrong(tier) {
     var html = '';
     if (state.mode === 'compare') {
       CC.result(state.cmp).rounds.forEach(function (rd) { rd.items.forEach(function (x) { if (x.wrongCount) html += wrongRow(x.prompt, '', x, x.answer); }); });
@@ -133,11 +141,12 @@
       engine.result(state.game).questions.forEach(function (q) {
         // ยังตอบชื่อไม่เสร็จ: ไม่บอกชื่อ เพื่อไม่ให้เฉลยหลุด
         var named = q.fields.every(function (f) { return f.field !== 'th' || f.status !== 'open'; });
-        q.fields.forEach(function (f) { if (f.wrongCount) html += wrongRow(named ? q.nameTh : 'การ์ดที่ ' + q.label, f.field === 'th' ? 'ช่องชื่อ' : 'ช่องหน้าที่', f, f.answer); });
+        q.fields.forEach(function (f) { if (f.wrongCount) html += wrongRow(named ? q.nameTh : 'ข้อที่ ' + q.label, f.field === 'th' ? 'ช่องชื่อ' : 'ช่องหน้าที่', f, f.answer); });
       });
     }
-    popup({ title: 'ผิดรวม ' + totalWrong() + ' ครั้ง', body: '<div class="wrongs">' + (html || '<p>ยังไม่ผิดเลย เก่งมาก!</p>') + '</div>', wide: true, buttons: [{ label: 'ปิด', cls: 'ok' }] });
+    popup({ title: 'ผิดรวม ' + totalWrong() + ' ครั้ง', body: (tier ? tierHtml(tier) : '') + '<div class="wrongs">' + (html || '<p>ยังไม่ผิดเลย เก่งมาก!</p>') + '</div>', wide: true, buttons: [{ label: 'ปิด', cls: 'ok' }] });
   }
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('button[data-tier]'); if (t) { Sound.play('tap'); showWrong(+t.dataset.tier); } });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.btn-wrong')) { Sound.play('tap'); showWrong(); } });
 
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.btn-rules')) showRules(); });
@@ -215,11 +224,11 @@
     var counts = { plant: engine.organellesFor('plant').length, animal: engine.organellesFor('animal').length };
     $('#screen-home').innerHTML =
       '<div class="home">' +
-      '<header class="hero"><h1 id="home-title">Cell Card</h1><p>เปิดการ์ดปริศนา เติมชิ้นส่วนเซลล์ให้สมบูรณ์!</p></header>' +
+      '<header class="hero"><h1 id="home-title">Cell Card</h1><p>ไขปริศนา เติมชิ้นส่วนเซลล์ให้สมบูรณ์!</p></header>' +
       '<div class="pick-row" id="pick-cell">' +
       ['plant', 'animal'].map(function (t) {
         return '<button class="pick" data-cell="' + t + '" aria-pressed="' + (state.cell === t) + '">' +
-          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' การ์ด</div>' + PICK_MARK + '</button>';
+          '<div class="thumb">' + cellImg(t) + '</div><h2>' + CL[t] + '</h2><div class="meta">' + counts[t] + ' ชิ้นส่วน</div>' + PICK_MARK + '</button>';
       }).join('') +
       '<button class="pick pick-compare" data-cell="compare" aria-pressed="' + (state.cell === 'compare') + '">' +
       '<div class="thumb duo">' + cellImg('plant') + '<span class="vs">VS</span>' + cellImg('animal') + '</div>' +
@@ -229,9 +238,9 @@
       '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
 
       '<details class="panel howto"><summary>วิธีเล่น</summary><ol>' +
-      '<li>แตะป้ายหมายเลขเพื่อเปิดการ์ดดูภาพชิ้นส่วน</li>' +
-      '<li>ลากการ์ดชื่อ แล้วลากการ์ดหน้าที่มาวางในช่อง หรือแตะการ์ดแล้วแตะช่องก็ได้ ช่องละตอบได้ 3 ครั้ง</li>' +
-      '<li>ช่องหน้าที่เล่น 🎮 ภารกิจแทนการ์ดได้</li>' +
+      '<li>แตะป้ายหมายเลขเพื่อดูภาพชิ้นส่วน</li>' +
+      '<li>ลากชื่อที่ถูกมาวางในช่อง แล้วลากหน้าที่ที่ถูกมาวาง หรือแตะคำตอบแล้วแตะช่องก็ได้ ช่องละตอบได้ 3 ครั้ง</li>' +
+      '<li>ช่องหน้าที่เล่น 🎮 ภารกิจแทนได้</li>' +
       '<li>ได้ 1 หรือ 2 คะแนนถือว่าผ่าน ชิ้นส่วนในเซลล์จะเปลี่ยนจากเงาเป็นสี</li>' +
       '<li>ยิ่งผิดน้อย ยิ่งได้ดาวมาก ชิ้นที่ยังไม่ผ่านลองใหม่ได้ตอนจบเกม โดยไม่คิดคะแนน</li>' +
       '</ol></details></div>';
@@ -281,7 +290,7 @@
       '<div class="stage-caption"><span id="stage-tip">แตะชิ้นที่มีสีเพื่อดูหน้าที่</span></div></div>' +
       '<aside class="panel side">' +
       (practice ? '<div class="banner"><b>ลองใหม่นอกรอบ</b><br>ไม่คิดคะแนน</div>' : '') +
-      '<h2>' + (practice ? 'แตะป้ายที่ยังไม่ผ่าน' : 'แตะป้ายเพื่อเปิดการ์ด') + '</h2>' +
+      '<h2>' + (practice ? 'แตะป้ายที่ยังไม่ผ่าน' : 'แตะป้ายเพื่อเริ่มตอบ') + '</h2>' +
       '<div class="progress" aria-hidden="true"><i id="prog"></i></div>' +
       '<div class="tiles' + (g.questions.length > 9 ? ' many' : '') + '" id="tiles"></div>' +
       '<div class="actions" id="side-actions"></div>' +
@@ -638,7 +647,7 @@
     var wrongTexts = f.entries.filter(function (e) { return !e.correct; }).map(function (e) { return e.value; });
     var slot, bank = '', msg = '', next = '';
     if (f.status === 'open') {
-      slot = '<button type="button" class="drop-slot" data-key="' + key + '" aria-label="ช่อง' + FL[key] + ' (วางการ์ดที่นี่)">วางการ์ดคำตอบที่นี่</button>';
+      slot = '<button type="button" class="drop-slot" data-key="' + key + '" aria-label="ช่อง' + FL[key] + ' (วางคำตอบที่นี่)">วางคำตอบที่นี่</button>';
       bank = '<div class="card-bank ' + key + '" data-key="' + key + '">' + deckFor(key).map(function (c) {
         var used = wrongTexts.indexOf(c.text) !== -1;
         return '<button type="button" class="ans-card' + (used ? ' used' : '') + '" data-key="' + key + '" data-card="' + c.card + '"' + (used ? ' disabled aria-disabled="true"' : '') + '>' + esc(c.text) + '</button>';
@@ -649,7 +658,7 @@
       slot = '<div class="drop-slot filled ' + (ok ? 'ok' : 'failed') + '" data-key="' + key + '">' + (ok ? '' : 'เฉลย: ') + esc(ok && !/^🎮/.test(last) ? last : engine.answerText(o, key)) + '</div>';
       msg = ok ? '<b class="good">' + (f.wrongs ? 'ถูกในครั้งที่ ' + (f.wrongs + 1) : 'ถูกตั้งแต่ครั้งแรก!') + (state.modal.practice ? '' : ' ได้ ' + fmt(f.score) + ' คะแนน') + '</b>'
         : '<b class="bad">ไม่เป็นไร นี่คือคำตอบที่ถูก จำไว้นะ</b>';
-      next = '<button type="button" class="btn big ok" id="q-next">' + (isLast ? 'ดูผลการ์ดนี้' : 'ต่อไป') + '</button>';
+      next = '<button type="button" class="btn big ok" id="q-next">' + (isLast ? 'ดูผลข้อนี้' : 'ต่อไป') + '</button>';
     }
     return '<div class="field ' + f.status + '" data-key="' + key + '">' + slot + bank + '<div class="field-msg">' + msg + '</div>' + next + '</div>';
   }
@@ -669,7 +678,7 @@
       });
     });
     $$('#q-form .drop-slot:not(.filled)').forEach(function (sl) {
-      sl.addEventListener('click', function () { if (picked && picked.dataset.key === sl.dataset.key) placeCard(picked); else if (!picked) toast('แตะหรือลากการ์ดมาวางในช่องนี้'); });
+      sl.addEventListener('click', function () { if (picked && picked.dataset.key === sl.dataset.key) placeCard(picked); else if (!picked) toast('แตะหรือลากคำตอบมาวางในช่องนี้'); });
     });
   }
   function selectCard(c) {
@@ -725,7 +734,7 @@
   function modalHead(title) {
     var m = state.modal, g = state.game, q = g.questions[m.qi], lv = LV[g.level];
     var timed = lv.timed && !m.practice;
-    return '<div class="m-head"><span class="chip">การ์ดที่ ' + q.label + '</span>' +
+    return '<div class="m-head"><span class="chip">ข้อที่ ' + q.label + '</span>' +
       '<h2 id="q-title">' + title + '</h2>' +
       (m.practice ? '<span class="chip practice">ไม่คิดคะแนน</span>' : '') +
       (timed ? '<span class="timer" id="q-timer">⏱ ' + fmtTime(q.done ? q.timeMs : Date.now() - (q.openedAt || Date.now())) + '</span>' : '') +
@@ -956,7 +965,7 @@
       '<div class="stars" role="img" aria-label="ได้ ' + stars + ' ดาว">' + h + '</div>' +
       '<div class="num">คะแนน<b>' + fmt(score.earned) + '/' + score.max + '</b></div>' +
       '<div class="num">ผิดรวม<b>' + wrong + ' ครั้ง</b></div></div>' +
-      '<h3>ยิ่งผิดน้อย ยิ่งได้ดาวมาก</h3>' + starRuleHtml(stars) +
+      '<h3>ยิ่งผิดน้อย ยิ่งได้ดาวมาก <small>แตะช่องเพื่อดูข้อที่ผิด</small></h3>' + starRuleHtml(stars) +
       '<div class="sum-actions">' + (wrong ? '<button class="btn ghost btn-wrong">ดูข้อที่ผิด ' + wrong + ' ครั้ง</button>' : '') + actions +
       '<button class="btn ok big" id="btn-again">เล่นอีกครั้ง</button></div></section>';
   }
@@ -979,7 +988,7 @@
 
     $('#screen-summary').innerHTML =
       '<div class="summary">' + heroHtml(stars, title, r.score, r.totalWrong, remaining ? '<button class="btn warn" id="btn-practice">ลองใหม่ชิ้นที่ยังไม่ผ่าน (' + remaining + ')</button>' : '') +
-      '<section class="panel sum-section"><h3>ผลของแต่ละการ์ด</h3><div class="res-list">' + list + '</div></section>' +
+      '<section class="panel sum-section"><h3>ผลของแต่ละข้อ</h3><div class="res-list">' + list + '</div></section>' +
       '<section class="panel sum-section"><h3>' + CL[g.cellType] + 'ที่สมบูรณ์</h3>' +
       '<div class="full-cell"><div class="stage" id="sum-stage">' + L.svg + '</div><div class="legend">' + legend + '</div></div></section>' + SUM_FOOT + '</div>';
 
@@ -1061,7 +1070,7 @@
     } else {
       // d.img = ภาพในโจทย์, d.imgs = การ์ดคำตอบเป็นภาพ (ไม่บอกชื่อจนกว่าจะตอบ)
       var pic = d.img || (!open && d.imgs ? d.imgs[d.answer] : '');
-      body = '<div class="ask-line"><h2>' + esc(d.q) + '</h2></div>' + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">' + (it.wrongs ? '<b class="bad">ยังไม่ใช่ ลองได้อีก ' + (CC.TRIES[T] - it.wrongs) + ' ครั้ง</b>' : 'วางการ์ดคำตอบที่นี่') + '</button><div class="card-bank' + (d.imgs ? ' pics' : '') + '">' + it.order.map(function (v, n) {
+      body = '<div class="ask-line"><h2>' + esc(d.q) + '</h2></div>' + (open ? '<button type="button" class="drop-slot cmp-bin" data-bin="slot">' + (it.wrongs ? '<b class="bad">ยังไม่ใช่ ลองได้อีก ' + (CC.TRIES[T] - it.wrongs) + ' ครั้ง</b>' : 'วางคำตอบที่นี่') + '</button><div class="card-bank' + (d.imgs ? ' pics' : '') + '">' + it.order.map(function (v, n) {
         return '<button type="button" class="cmp-card" data-i="' + i + '" data-v="' + v + '"' + (d.imgs ? ' aria-label="ภาพที่ ' + (n + 1) + '"' : '') + (used.indexOf(d.cards[v]) !== -1 ? ' disabled' : '') + '>' + (d.imgs ? cmpIcon(d.imgs[v]) : esc(d.cards[v])) + '</button>';
       }).join('') + '</div>' : answer + msg);
       if (pic) body = '<div class="cmp-look"><div class="look-pic">' + cmpIcon(pic) + '</div><div>' + body + '</div></div>';
@@ -1125,7 +1134,8 @@
       if (!d.ghost) {
         if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
         var r = d.el.getBoundingClientRect(), g = d.el.cloneNode(true);
-        g.classList.add('ghost'); g.classList.remove('picked'); g.style.width = r.width + 'px';
+        g.classList.add('ghost'); g.classList.remove('picked'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.fontSize = getComputedStyle(d.el).fontSize;
+        var im = $('.cmp-ico', d.el), gi = $('.cmp-ico', g); if (im) { gi.style.width = im.offsetWidth + 'px'; gi.style.height = im.offsetHeight + 'px'; }
         d.ox = d.x - r.left; d.oy = d.y - r.top; document.body.appendChild(g); d.ghost = g; d.el.classList.add('dragging');
         pick(null); $$(binSel, root).forEach(function (b) { b.classList.add('ready'); });
       }
@@ -1154,7 +1164,7 @@
       c.addEventListener('click', function () { if (c._dragged) return; pick(sel === c ? null : c); if (sel) Sound.play('tap'); });
     });
     $$(binSel, root).forEach(function (b) {
-      b.addEventListener('click', function () { if (!sel && single) sel = $(cardSel, root); if (sel) { var c = sel; pick(null); onDrop(c, b); } else toast('แตะหรือลากการ์ดมาวางในช่องนี้'); });
+      b.addEventListener('click', function () { if (!sel && single) sel = $(cardSel, root); if (sel) { var c = sel; pick(null); onDrop(c, b); } else toast('แตะหรือลากคำตอบมาวางในช่องนี้'); });
     });
   }
 
