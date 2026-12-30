@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>3D viewer test</title>
+<style>body{margin:0;background:#223}#s{position:relative;width:800px;height:560px;background:radial-gradient(#fff,#c9dcf7)}.stage-canvas{position:absolute;inset:0;width:100%;height:100%}</style></head>
+<body><div id="s"></div><script>window.CELL_MODEL_BASE="../models/"</script><script src="../vendor/viewer3d.js"></script>
+<script>
+var q=new URLSearchParams(location.search), t=q.get('cell')||'plant', hide=(q.get('hide')||'').split(',').filter(Boolean);
+Viewer3D.mount(document.getElementById('s'), t).then(function(v){window.v=v; v.setHidden(hide); document.title='ok';}).catch(function(e){document.title='ERR '+e.message;console.error(e)});
+</script></body></html>

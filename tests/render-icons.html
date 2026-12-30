@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>render icons from 3D</title>
+<style>body{background:#1b2350;color:#fff;font-family:sans-serif;margin:16px}.row{display:flex;flex-wrap:wrap;gap:10px}figure{margin:0;background:#2a3363;border-radius:12px;padding:6px;text-align:center;font-size:12px}figure img{width:150px;height:150px;display:block}figure.big img{width:320px;height:320px}</style></head>
+<body><h3>ภาพที่เรนเดอร์จากโมเดล 3D (ใช้ทำไอคอนในเกม) — <span id="st">…</span></h3><div class="row" id="out"></div>
+<script>
+// มุมกล้องของแต่ละชิ้น (ค่าเริ่มต้น มองเฉียงจากด้านบน)
+var DIRS = { ribosome: [0, 1, 0.25], er: [0.2, 1, 0.5], cytoplasm: [0, 0.8, 1], membrane: [0, 0.6, 1], cellwall: [0, 0.6, 1], golgi: [0.3, 0.9, 0.6] };
+</script>
+<script>window.CELL_MODEL_BASE = '../models/';</script>
+<script src="../js/data.js"></script>
+<script src="../vendor/viewer3d.js"></script>
+<script>
+// ?save=http://localhost:5199  -> POST ไฟล์ไปเก็บใน img/3d/
+var SAVE = new URLSearchParams(location.search).get('save');
+var JOBS = [];
+['plant', 'animal'].forEach(function (t) { JOBS.push({ name: 'cell-' + t, type: t, size: 720, fill: 0.78, mime: 'image/webp' }); });
+// ไอคอนชิ้นส่วน แยกตามชนิดเซลล์ (เยื่อหุ้มเซลล์ของพืช/สัตว์สีต่างกันในไฟล์)
+var SPEC = {
+  mitochondria: { member: 'Mitochondrion_1', dir: [0.2, 1, 0.7] },
+  chloroplast: { member: 'Chloroplast_1', dir: [0.2, 1, 0.7] },
+  ribosome: { zoom: 0.13, zoomAt: 0.5, dir: [0.2, 1, 0.6] },
+  er: { dir: [0.2, 1, 0.5] }, golgi: { dir: [0.3, 0.9, 0.6] },
+  cytoplasm: { boost: 0.8 }, membrane: { boost: 0.8, dir: [0, 0.6, 1] }, cellwall: { boost: 0.8, dir: [0, 0.6, 1] }
+};
+var orgs = window.CELL_DATA.organelles || window.CELL_DATA;
+(Array.isArray(orgs) ? orgs : Object.values(orgs)).forEach(function (o) {
+  o.cellTypes.forEach(function (t) {
+    var sp = SPEC[o.id] || {};
+    [false, true].forEach(function (sil) {
+      JOBS.push(Object.assign({ name: t + '-' + o.id + (sil ? '-sil' : ''), type: t, only: o.id, sil: sil, size: 256, mime: 'image/webp' }, sp));
+    });
+  });
+});
+// ส่วนประกอบเสริมที่ใช้ในโหมดเปรียบเทียบ (ไม่มีในโจทย์หลัก)
+JOBS.push({ name: 'animal-centriole', type: 'animal', only: 'centriole', member: 'Centrioles', size: 256, mime: 'image/webp', dir: [0.4, 1, 0.7] });
+// ?only=ชื่อไฟล์ -> เรนเดอร์เฉพาะไฟล์นั้น
+var ONLY = new URLSearchParams(location.search).get('only');
+if (ONLY) JOBS = JOBS.filter(function (j) { return j.name === ONLY; });
+(async function () {
+  for (const j of JOBS) {
+    const url = await Viewer3D.snapshot(j.type, j);
+    const f = document.createElement('figure'); if (!j.only) f.className = 'big';
+    f.innerHTML = '<img src="' + url + '"><figcaption>' + j.name + '</figcaption>'; document.getElementById('out').appendChild(f);
+    if (SAVE) await fetch(SAVE + '/' + j.name + '.webp', { method: 'POST', body: await (await (await fetch(url)).blob()).arrayBuffer() });
+  }
+  document.getElementById('st').textContent = 'done ' + JOBS.length; document.title = 'done';
+})().catch(function (e) { document.title = 'ERR ' + e.message; console.error(e); });
+</script>
+</body></html>

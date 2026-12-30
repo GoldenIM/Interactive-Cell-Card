@@ -1,0 +1,7 @@
+{
+  "name": "cell-card",
+  "private": true,
+  "description": "Cell Card - เครื่องมือ build เท่านั้น (เกมเองไม่ต้องติดตั้งอะไร)",
+  "scripts": { "build:3d": "node tools/build-3d.js", "build:models": "node tools/build-models.js", "build": "node tools/build-models.js && node tools/build-3d.js && node tools/build-single.js" },
+  "devDependencies": { "esbuild": "*", "three": "*" }
+}
