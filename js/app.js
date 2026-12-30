@@ -93,8 +93,9 @@
   function starRuleHtml(got) {
     var c = starLimits();
     return '<div class="rule3">' + [[3, 'ผิดไม่เกิน ' + c[1] + ' ครั้ง'], [2, 'ผิดไม่เกิน ' + c[0] + ' ครั้ง'], [1, 'เล่นจนจบ']].map(function (r) {
-      var tag = got ? 'button type="button" data-tier="' + r[0] + '" title="แตะเพื่อดูข้อที่ผิด"' : 'div';   // หน้าสรุป: แตะดูข้อที่ผิดเทียบกับเกณฑ์
-      return '<' + tag + ' class="tier' + (r[0] === got ? ' me' : '') + '"><span class="st">' + cuteStars(r[0], r[0]) + '</span>' + r[1] + (r[0] === got ? '<b>คุณได้ระดับนี้</b>' : '') + '</' + tag.split(' ')[0] + '>';
+      var me = r[0] === got, tap = me && totalWrong(), tag = tap ? 'button' : 'div';   // หน้าสรุป: แตะได้เฉพาะระดับดาวที่ได้
+      return '<' + tag + (tap ? ' type="button" data-tier="' + got + '"' : '') + ' class="tier' + (me ? ' me' : '') + '"><span class="st">' + cuteStars(r[0], r[0]) + '</span>' + r[1] +
+        (me ? '<b>คุณได้ระดับนี้</b>' : '') + (tap ? '<span class="tap">แตะดูข้อที่ผิด</span>' : '') + '</' + tag + '>';
     }).join('') + '</div>';
   }
   // ขวดทดลองบอกผล: r = 1 เต็มขวดสีเขียว ✓ • 0.5 ครึ่งขวดสีเหลือง ✓ • 0 ขวดเปล่าสีแดง ✕
@@ -128,10 +129,9 @@
   }
   // เทียบจำนวนครั้งที่ผิดกับเกณฑ์ของดาว: จุดเขียว = ยังอยู่ในเกณฑ์, จุดแดง = ส่วนที่เกิน
   function tierHtml(tier) {
-    var n = totalWrong(), c = starLimits(), max = tier === 3 ? c[1] : tier === 2 ? c[0] : Infinity, dots = '';
-    if (max === Infinity) return '<div class="tier-note"><p>เล่นจนจบได้ 1 ดาวเสมอ ไม่ว่าผิดกี่ครั้ง</p></div>';
+    var goal = Math.max(tier, 2), n = totalWrong(), max = starLimits()[goal === 3 ? 1 : 0], dots = '';   // ได้ 1 ดาว: เทียบกับเกณฑ์ 2 ดาว
     for (var i = 0; i < Math.max(n, max); i++) dots += '<i class="' + (i >= n ? '' : i < max ? 'in' : 'over') + '"></i>';
-    return '<div class="tier-note"><p>' + tier + ' ดาว ผิดได้ไม่เกิน ' + max + ' ครั้ง <b class="' + (n > max ? 'bad">ผิดเกินไป ' + (n - max) + ' ครั้ง' : 'good">อยู่ในเกณฑ์') + '</b></p><div class="dots" aria-hidden="true">' + dots + '</div></div>';
+    return '<div class="tier-note"><p>' + goal + ' ดาว ผิดได้ไม่เกิน ' + max + ' ครั้ง <b class="' + (n > max ? 'bad">ผิดเกินไป ' + (n - max) + ' ครั้ง' : 'good">อยู่ในเกณฑ์') + '</b></p><div class="dots" aria-hidden="true">' + dots + '</div></div>';
   }
   function showWrong(tier) {
     var html = '';
@@ -965,10 +965,33 @@
       '<div class="stars" role="img" aria-label="ได้ ' + stars + ' ดาว">' + h + '</div>' +
       '<div class="num">คะแนน<b>' + fmt(score.earned) + '/' + score.max + '</b></div>' +
       '<div class="num">ผิดรวม<b>' + wrong + ' ครั้ง</b></div></div>' +
-      '<h3>ยิ่งผิดน้อย ยิ่งได้ดาวมาก <small>แตะช่องเพื่อดูข้อที่ผิด</small></h3>' + starRuleHtml(stars) +
-      '<div class="sum-actions">' + (wrong ? '<button class="btn ghost btn-wrong">ดูข้อที่ผิด ' + wrong + ' ครั้ง</button>' : '') + actions +
+      '<h3>ยิ่งผิดน้อย ยิ่งได้ดาวมาก</h3>' + starRuleHtml(stars) +
+      '<div class="sum-actions">' + actions +
       '<button class="btn ok big" id="btn-again">เล่นอีกครั้ง</button></div></section>';
   }
+  // ผลสรุปเป็นแท็บ: tabs = [{ label, sub, html }] แสดงทีละแท็บ
+  function tabsHtml(title, tabs) {
+    return '<section class="panel sum-section sum-tabs"><h3>' + title + '</h3><div class="tabbar" role="tablist" aria-label="' + title + '">' +
+      tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + i + '" aria-controls="pane-' + i + '" aria-selected="' + !i + '"' + (i ? ' tabindex="-1"' : '') + '><b>' + t.label + '</b><span>' + t.sub + '</span></button>'; }).join('') + '</div>' +
+      tabs.map(function (t, i) { return '<div class="pane" role="tabpanel" id="pane-' + i + '" aria-labelledby="tab-' + i + '"' + (i ? ' hidden' : '') + '>' + t.html + '</div>'; }).join('') + '</section>';
+  }
+  function bindTabs(onOpen) {
+    var tabs = $$('.sum-tabs [role=tab]');
+    function open(i) {
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; $('#pane-' + k).hidden = k !== i; });
+      Sound.play('tap');
+      if (onOpen) onOpen(i);
+      $('.sum-tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { open(i); });
+      t.addEventListener('keydown', function (e) {
+        var k = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -9; if (k === -9) return;
+        k = (k + tabs.length) % tabs.length; tabs[k].focus({ preventScroll: true }); open(k);
+      });
+    });
+  }
+  function resRow(r, name, text) { return '<div class="' + (r ? '' : 'miss') + '">' + flask(r) + '<span><b>' + esc(name) + '</b>' + text + '</span></div>'; }
   var SUM_FOOT = '<div class="sum-actions"><button class="btn ghost" id="btn-home">กลับหน้าแรก</button><button class="btn ghost" id="btn-json">ดาวน์โหลดผล (JSON)</button></div>';
 
   function renderSummary() {
@@ -978,7 +1001,7 @@
     var remaining = r.questions.filter(function (q) { return !q.passed && !pr(q); }).length;
     state.mode = 'play';
     var list = r.questions.map(function (q) {
-      return '<div>' + flask(q.score / q.max) + '<span><b>' + esc(q.nameTh) + '</b>' + fmt(q.score) + '/' + q.max + ' ' + (q.passed ? 'ผ่าน' : pr(q) ? 'ผ่านตอนลองใหม่' : 'ยังไม่ผ่าน') + '</span></div>';
+      return resRow(q.score / q.max, q.nameTh, 'ได้ ' + fmt(q.score) + '/' + q.max + ' ' + (q.passed ? 'ผ่าน' : pr(q) ? 'ผ่านตอนลองใหม่' : 'ยังไม่ผ่าน'));
     }).join('');
     var order = Object.keys(L.anchors);
     var legend = order.map(function (id, i) {
@@ -988,9 +1011,10 @@
 
     $('#screen-summary').innerHTML =
       '<div class="summary">' + heroHtml(stars, title, r.score, r.totalWrong, remaining ? '<button class="btn warn" id="btn-practice">ลองใหม่ชิ้นที่ยังไม่ผ่าน (' + remaining + ')</button>' : '') +
-      '<section class="panel sum-section"><h3>ผลของแต่ละข้อ</h3><div class="res-list">' + list + '</div></section>' +
-      '<section class="panel sum-section"><h3>' + CL[g.cellType] + 'ที่สมบูรณ์</h3>' +
-      '<div class="full-cell"><div class="stage" id="sum-stage">' + L.svg + '</div><div class="legend">' + legend + '</div></div></section>' + SUM_FOOT + '</div>';
+      tabsHtml('ผลสรุปแต่ละชิ้นส่วน', [
+        { label: 'คะแนนแต่ละชิ้น', sub: 'ได้ ' + fmt(r.score.earned) + '/' + r.score.max, html: '<div class="res-list">' + list + '</div>' },
+        { label: CL[g.cellType] + 'ที่สมบูรณ์', sub: 'ดูชื่อและหน้าที่', html: '<div class="full-cell"><div class="stage" id="sum-stage">' + L.svg + '</div><div class="legend">' + legend + '</div></div>' }
+      ]) + SUM_FOOT + '</div>';
 
     // หมุดหมายเลขบนภาพเซลล์สมบูรณ์
     var svg = $('#sum-stage svg');
@@ -1000,7 +1024,12 @@
       var o = org(p.dataset.id);
       toast('<b>' + esc(o.nameTh) + '</b><br>' + esc(o.function), 5200);
     });
-    if (state.view3d && window.Viewer3D && Viewer3D.supported()) mountSummary3D(g.cellType, order);
+    var cellShown = false;
+    bindTabs(function (i) {
+      if (i !== 1 || cellShown) return;
+      cellShown = true;
+      if (state.view3d && window.Viewer3D && Viewer3D.supported()) mountSummary3D(g.cellType, order);
+    });
 
     var bp = $('#btn-practice');
     if (bp) bp.addEventListener('click', function () { state.mode = 'practice'; show('game'); renderGame(); });
@@ -1173,12 +1202,13 @@
     var title = stars === 3 ? 'ยอดเยี่ยม! แยกเซลล์ได้แม่นมาก' : stars === 2 ? 'เก่งมาก!' : 'เล่นจบแล้ว ดูตารางแล้วลองใหม่นะ';
     var table = '<table class="cmp-table"><thead><tr><th>ลักษณะ</th><th>เซลล์พืช</th><th>เซลล์สัตว์</th></tr></thead><tbody>' +
       CC.TABLE.map(function (row) { return '<tr><td>' + esc(row[0]) + '</td><td>' + esc(row[1]) + '</td><td>' + esc(row[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
-    var detail = r.rounds.map(function (rd, ri) {
-      return '<section class="panel sum-section"><h3>ด่าน ' + (ri + 1) + ' ' + rd.title + ' ได้ ' + fmt(rd.score) + '/' + rd.max + '</h3><div class="res-list">' +
-        rd.items.map(function (x) { return '<div>' + flask(x.score) + '<span><b>' + esc(x.prompt) + '</b>' + esc(x.answer) + '</span></div>'; }).join('') + '</div></section>';
-    }).join('');
-    $('#screen-summary').innerHTML = '<div class="summary">' + heroHtml(stars, title, r.score, r.totalWrong, '') + detail +
-      '<section class="panel sum-section"><h3>ตารางสรุปความแตกต่าง</h3>' + table + '</section>' + SUM_FOOT + '</div>';
+    var tabs = r.rounds.map(function (rd, ri) {
+      return { label: 'ด่าน ' + (ri + 1), sub: 'ได้ ' + fmt(rd.score) + '/' + rd.max,
+        html: '<h4>' + rd.title + '</h4><div class="res-list">' + rd.items.map(function (x) { return resRow(x.score, x.prompt, 'เฉลย: ' + esc(x.answer)); }).join('') + '</div>' };
+    });
+    tabs.push({ label: 'ตารางสรุป', sub: 'ความแตกต่าง', html: '<h4>เซลล์พืชกับเซลล์สัตว์ต่างกันอย่างไร</h4>' + table });
+    $('#screen-summary').innerHTML = '<div class="summary">' + heroHtml(stars, title, r.score, r.totalWrong, '') + tabsHtml('ผลสรุปแต่ละด่าน', tabs) + SUM_FOOT + '</div>';
+    bindTabs();
     $('#btn-again').addEventListener('click', startCompare);
     $('#btn-home').addEventListener('click', function () { renderHome(); show('home'); });
     $('#btn-json').addEventListener('click', downloadJson);
