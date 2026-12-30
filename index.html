@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>Cell Card ทดลองเกณฑ์ใหม่</title>
+<meta name="claude:search" content="เกมจับคู่ชื่อและหน้าที่ของส่วนประกอบเซลล์พืช เซลล์สัตว์ และเปรียบเทียบเซลล์ สำหรับเด็ก โทนฟ้าสดใส ตัวอักษรใหญ่สำหรับฉายหน้าห้องเรียน ดาวนับจากจำนวนครั้งที่ผิด A bright sky-blue Thai cell biology card game sized for classroom projectors.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+<style>
+/* 1rem follows the screen, so text keeps the same share of a projected picture */
+html{font-size:clamp(16px,min(1.9vw,3.35vh),76px)}
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#0f3557;--blue:#0a6fbd;--sky:#d8f0ff;--sun:#ffd54a;--ok:#0b7a4b;--no:#c2304a}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:400 1.25rem/1.35 Mitr,Loma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+h1,h2,h3,p{margin:0;font-weight:500;line-height:1.25}
+b{font-weight:600}
+:focus-visible{outline:.18rem solid var(--ink);outline-offset:.12rem}
+header{display:flex;align-items:center;gap:.8rem;padding:.6rem 1.4rem;background:#fff}
+header>span{flex:1;font-weight:500}header .n{font-weight:600;white-space:nowrap}
+.sm{background:var(--sky);border-radius:.6rem;padding:.3rem .8rem;min-height:44px;white-space:nowrap}
+main{padding:1rem 1.4rem 1.4rem;max-width:54rem;margin:auto}
+.go{background:linear-gradient(#23a878,#148a5f);color:#fff;font-weight:600;font-size:1.7rem;border-radius:1.1rem;padding:.55rem 2rem;min-height:48px;box-shadow:0 .28rem 0 #0a5c3e;margin-bottom:.28rem}
+.go:hover{background:linear-gradient(#28b583,#17966a)}.go:active{transform:translateY(.2rem);box-shadow:0 .08rem 0 #0a5c3e}
+/* home */
+.home{text-align:center}.home h1{font-size:3.2rem;font-weight:600;color:var(--blue)}.home p{font-size:1.4rem;margin:0 0 .8rem}.home h1{line-height:1.1}.home .go{font-size:2.1rem;padding:.5rem 4rem;margin-top:1rem}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.modes button{position:relative;background:#fff;border:.2rem solid #fff;border-radius:1.2rem;padding:.8rem;font-size:1.7rem;font-weight:500}.modes button:hover{background:#fff7d6}.modes [aria-pressed=true]{border-color:#12aecb;background:#eefcff}.modes [aria-pressed=true]::after{content:'✓';position:absolute;top:-.7rem;right:-.5rem;width:2.4rem;height:2.4rem;border-radius:50%;background:#12aecb;color:var(--ink);font-size:1.6rem;line-height:2.4rem}
+.modes svg{width:100%;height:9.4rem;display:block;margin-bottom:.5rem}.modes small{display:block;font-size:1.2rem;font-weight:400}
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:1.2rem;align-items:center}
+.pic svg{width:100%;max-height:22rem;display:block}
+.play h2,.tf h2{font-size:1.95rem}
+.slot{border:.16rem dashed var(--blue);background:#fff;border-radius:.9rem;padding:.55rem 1rem;margin:.5rem 0;font-size:1.95rem;font-weight:500;min-height:3.4rem;line-height:1.3}
+.slot.ok{border:.16rem solid var(--ok);background:#dcf8e8}.slot.no{border:.16rem solid var(--no);background:#ffe6ea}.over{background:#fff3bf!important}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.deck button{background:#fff;border-radius:.9rem;padding:.5rem .5rem;font-size:1.95rem;font-weight:500;line-height:1.28;text-wrap:balance;min-height:5rem;cursor:grab}
+.deck button:hover,.bins button:hover{background:#fff7d6}
+button.x,button.x:hover{background:#c9dfee;text-decoration:line-through;cursor:default}
+.msg{font-size:1.6rem;min-height:2.1rem;margin-top:.5rem;font-weight:500}.msg.bad{color:var(--no)}.msg.good{color:var(--ok)}
+.why{font-size:1.6rem;margin:.3rem 0 .9rem}
+.ask{background:#fff;border-radius:1.2rem;padding:1.2rem;text-align:center;font-size:2.1rem;font-weight:500;line-height:1.3;cursor:grab}
+.ask svg{width:13rem;max-width:100%;height:13rem;display:block;margin:auto}
+.bins{display:grid;gap:.7rem}.bins button{display:flex;align-items:center;gap:1rem;background:#fff;border-radius:1rem;padding:.6rem 1.2rem;font-size:2rem;font-weight:500;text-align:start;min-height:5.6rem}
+.bins svg{width:6.6rem;height:4.4rem;flex:none}
+.tf .bins{grid-template-columns:repeat(2,minmax(0,1fr))}.tf .bins button{justify-content:center;min-height:8rem;font-size:2.3rem}.tf .bins svg{width:4rem}
+.tf{display:grid;gap:1rem}.tf .ask{padding:1.1rem;font-size:2.2rem}
+/* end */
+.end{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem 2.4rem;text-align:center}
+.end .st svg{width:6.4rem;height:6.4rem}.big{font-size:3.6rem;font-weight:600;line-height:1.35}.end span{font-size:1.4rem}
+h3{font-size:1.6rem;margin:1.1rem 0 .5rem}
+.rule,.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.rule div{background:#fff;border-radius:.9rem;padding:.6rem .9rem;font-size:1.4rem}.rule .me{background:var(--sun)}
+.rule svg{width:2.1rem;height:2.1rem}.rule b{display:block}
+.act{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem;justify-content:center}.act .alt{background:#fff;color:var(--ink);box-shadow:0 .28rem 0 #9cc4e2}.act .alt:hover{background:#fff7d6}
+.list div{background:#fff;border-radius:.9rem;padding:.6rem .8rem;display:flex;gap:.7rem;align-items:center;font-size:1.4rem;line-height:1.25}
+.list svg{width:3.6rem;height:3.6rem;flex:none}.list b{display:block;font-size:1.5rem}
+dialog{width:min(46rem,calc(100vw - 20px));max-height:90vh;overflow:auto;border:0;border-radius:1.2rem;padding:1rem 1.3rem;color:var(--ink);font-size:1.4rem}dialog::backdrop{background:#0f355799}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:1rem;position:sticky;top:-1rem;background:#fff;padding:.4rem 0}.dh h2{font-size:1.8rem}
+.w{padding:.6rem 0;border-top:2px solid var(--sky)}.w b{font-size:1.55rem}.w s{color:var(--no)}.w .a{color:var(--ok);font-weight:500}
+/* cell */
+.p{--a:var(--ca);--b:var(--cb)}.p.hid{--a:#a9c8df;--b:#8fb4d0}.p.hid .face{display:none}.p.cy.hid{--a:#c9e0ef}
+.p.now{filter:drop-shadow(0 0 1px #0f3557) drop-shadow(0 0 1px #0f3557) drop-shadow(0 0 1px #0f3557)}
+@media(max-width:760px),(max-aspect-ratio:1/1){.play,.modes,.rule,.list{grid-template-columns:minmax(0,1fr)}.modes{gap:.7rem}.modes svg{height:5.4rem;margin:0}.modes button{padding:.5rem}.pic svg{max-height:13rem}.play{gap:.6rem}header{flex-wrap:wrap;padding:.5rem .8rem;gap:.4rem}header>span{flex:1 1 40%}main{padding:.8rem}.deck button{font-size:1.25rem;min-height:4rem}.slot,.play h2,.tf h2{font-size:1.5rem}.tf .ask{font-size:1.7rem}.tf .bins button{font-size:1.5rem;padding:.5rem}.tf .bins svg{width:2.4rem}.ask svg{width:8rem;height:8rem}.home h1{font-size:2.4rem}}
+</style></head><body>
+<header id="bar"></header><main id="app"></main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button class="sm" id="dx">ปิด</button></div><div id="dl"></div></dialog>
+<script>
+{
+/* ---------- content: name, colours, short card text, full explanation ---------- */
+const P={
+wall:['ผนังเซลล์','#86cf55','#4f9a2a','ทำให้เซลล์แข็งแรงและคงรูป','ผนังเซลล์อยู่นอกสุดของเซลล์พืช ช่วยให้เซลล์แข็งแรงและคงรูป'],
+mem:['เยื่อหุ้มเซลล์','#ff8fa6','#d9506d','ควบคุมสารที่ผ่านเข้าออก','เยื่อหุ้มเซลล์ห่อหุ้มเซลล์ และควบคุมสารที่ผ่านเข้าออก'],
+cyt:['ไซโทพลาซึม','#ffe58f','#fffbe6','ของเหลวภายในเซลล์','ไซโทพลาซึมเป็นของเหลวภายในเซลล์ มีออร์แกเนลล์อยู่ข้างใน'],
+nuc:['นิวเคลียส','#5fb4ff','#0f4f8f','ควบคุมการทำงานของเซลล์','นิวเคลียสควบคุมการทำงานของเซลล์ และเก็บสารพันธุกรรม'],
+mit:['ไมโทคอนเดรีย','#ff9d52','#b9500f','สร้างพลังงานให้เซลล์','ไมโทคอนเดรียสร้างพลังงานให้เซลล์'],
+rib:['ไรโบโซม','#b57a50','#7a4a28','สังเคราะห์โปรตีน','ไรโบโซมสังเคราะห์โปรตีนให้เซลล์'],
+er:['ร่างแหเอนโดพลาซึม','#ee6a55','#a83423','สร้างและลำเลียงสารในเซลล์','ร่างแหเอนโดพลาซึมสร้างและลำเลียงสารภายในเซลล์'],
+gol:['กอลจิบอดี','#f77fc0','#b63a80','บรรจุสารแล้วส่งออก','กอลจิบอดีบรรจุสาร แล้วส่งออกนอกเซลล์'],
+chl:['คลอโรพลาสต์','#5cc763','#22762f','สร้างอาหารโดยใช้แสง','คลอโรพลาสต์พบในเซลล์พืช ใช้แสงสร้างอาหาร'],
+vac:['แวคิวโอล','#8fdcf7','#3a9cc4','เก็บน้ำและสารต่าง\u00a0ๆ','แวคิวโอลเก็บน้ำและสารต่าง ๆ ในเซลล์พืชมีขนาดใหญ่'],
+cen:['เซนทริโอล','#a98bea','#6442b8','ช่วยในการแบ่งเซลล์','เซนทริโอลพบในเซลล์สัตว์ เกี่ยวข้องกับการแบ่งเซลล์']};
+const ANIMAL=['mem','cyt','nuc','mit','rib','er','gol'],PLANT=['wall','mem','cyt','nuc','mit','rib','er','gol','chl','vac'];
+const BIN={p:'เซลล์พืชเท่านั้น',b:'มีทั้งสองเซลล์',a:'เซลล์สัตว์เท่านั้น'};
+const TF=[['เซลล์สัตว์มีผนังเซลล์',0,'ผนังเซลล์พบในเซลล์พืช เซลล์สัตว์มีแค่เยื่อหุ้มเซลล์'],['เซลล์พืชมีคลอโรพลาสต์',1,'คลอโรพลาสต์ช่วยให้พืชสร้างอาหารเองได้'],['เซลล์พืชไม่มีไมโทคอนเดรีย',0,'เซลล์พืชและเซลล์สัตว์มีไมโทคอนเดรียทั้งคู่'],['เซลล์พืชและเซลล์สัตว์มีนิวเคลียส',1,'นิวเคลียสควบคุมการทำงานของทั้งสองเซลล์'],['เซลล์สัตว์สร้างอาหารจากแสงได้',0,'เซลล์สัตว์ไม่มีคลอโรพลาสต์ จึงสร้างอาหารเองไม่ได้'],['แวคิวโอลในเซลล์พืชมีขนาดใหญ่',1,'เซลล์พืชมีแวคิวโอลขนาดใหญ่ไว้เก็บน้ำ'],['เซลล์สัตว์ไม่มีเยื่อหุ้มเซลล์',0,'ทั้งสองเซลล์มีเยื่อหุ้มเซลล์'],['ทั้งสองเซลล์มีไรโบโซม',1,'ไรโบโซมสังเคราะห์โปรตีนให้ทั้งสองเซลล์']];
+const QS=[['ส่วนใดทำให้พืชสร้างอาหารเองได้','chl',['mit','nuc','gol']],['ส่วนใดทำให้เซลล์พืชคงรูป แต่เซลล์สัตว์ไม่มี','wall',['mem','cyt','nuc']],['ส่วนใดพบในเซลล์สัตว์ แต่ไม่พบในพืชชั้นสูง','cen',['rib','chl','wall']],['ส่วนใดในเซลล์พืชใหญ่มากและใช้เก็บน้ำ','vac',['mit','rib','gol']],['ส่วนใดสร้างพลังงานให้ทั้งสองเซลล์','mit',['chl','wall','cen']]];
+const MODE={animal:['เซลล์สัตว์',7,3],plant:['เซลล์พืช',10,4],cmp:['เปรียบเทียบเซลล์',8,4]};
+
+/* ---------- drawing ---------- */
+const A='style="fill:var(--a)"',B='style="fill:var(--b)"',L=(w,v='b')=>`style="fill:none;stroke:var(--${v});stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
+const FACE='<g class="face"><circle cx="37" cy="50" r="4.500" fill="#0f3557"/><circle cx="63" cy="50" r="4.500" fill="#0f3557"/><path d="M43 59q7 8 14 0" fill="none" stroke="#0f3557" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="60" r="4.500" fill="#ff9fb3"/><circle cx="72" cy="60" r="4.500" fill="#ff9fb3"/></g>';
+const HEX='M50 8L88 29V71L50 92L12 71V29Z';
+const I={
+nuc:`<circle cx="50" cy="50" r="42" ${A}/><circle cx="60" cy="28" r="9" ${B}/>${FACE}`,
+mit:`<ellipse cx="50" cy="50" rx="46" ry="27" ${A}/><path d="M16 50q6-18 12 0t12 0 12 0 12 0 12 0 8-6" ${L(6)}/>`,
+rib:`<circle cx="50" cy="38" r="27" ${A}/><ellipse cx="50" cy="72" rx="25" ry="17" ${B}/>`,
+er:`<path d="M18 14q22 14 0 36t0 38M42 10q22 16 0 40t0 40M66 14q22 14 0 36t0 38" ${L(11,'a')}/><g ${B}><circle cx="82" cy="28" r="5"/><circle cx="82" cy="72" r="5"/><circle cx="60" cy="50" r="5"/></g>`,
+gol:`<path d="M14 26q36 26 72 0M18 44q32 24 64 0M24 61q26 20 52 0M32 77q18 14 36 0" ${L(11,'a')}/><circle cx="90" cy="48" r="7" ${B}/><circle cx="10" cy="60" r="6" ${B}/>`,
+chl:`<ellipse cx="50" cy="50" rx="46" ry="30" ${A}/><g ${B}><rect x="20" y="38" width="16" height="6" rx="3"/><rect x="20" y="47" width="16" height="6" rx="3"/><rect x="20" y="56" width="16" height="6" rx="3"/><rect x="42" y="32" width="16" height="6" rx="3"/><rect x="42" y="41" width="16" height="6" rx="3"/><rect x="42" y="50" width="16" height="6" rx="3"/><rect x="42" y="59" width="16" height="6" rx="3"/><rect x="64" y="38" width="16" height="6" rx="3"/><rect x="64" y="47" width="16" height="6" rx="3"/><rect x="64" y="56" width="16" height="6" rx="3"/></g>`,
+vac:`<path d="M50 8C80 6 95 28 92 54S72 94 46 91 6 72 8 46 24 10 50 8Z" ${A}/><path d="M24 44q3-18 20-22" ${L(6)}/>`,
+cen:`<g transform="rotate(-20 50 50)"><rect x="10" y="20" width="52" height="24" rx="6" ${A}/><path d="M22 20v24M36 20v24M50 20v24" ${L(5)}/><rect x="60" y="44" width="24" height="46" rx="6" ${A}/><path d="M60 56h24M60 67h24M60 78h24" ${L(5)}/></g>`,
+mem:`<circle cx="50" cy="50" r="38" ${L(13,'a')}/><circle cx="50" cy="50" r="38" ${L(3)} stroke-dasharray="1 9"/>`,
+cyt:`<path d="M50 8C80 6 95 28 92 54S72 94 46 91 6 72 8 46 24 10 50 8Z" ${A}/><path d="M24 38q9-8 18 0t18 0 16-2M22 56q9-8 18 0t18 0 20-2M32 73q8-7 16 0t18-1" ${L(5)}/>`,
+wall:`<path d="${HEX}" ${L(14,'a')}/><path d="${HEX}" ${L(3)}/>`};
+const vars=k=>`--ca:${P[k][1]};--cb:${P[k][2]}`;
+const icon=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g class="p" style="${vars(k)}">${I[k]}</g></svg>`;
+const at=(k,x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(-50 -50)">${I[k]}</g>`;
+const dots=a=>a.map(([x,y])=>at('rib',x,y,.25)).join('');
+const AO='M200 24C310 12 384 78 378 164 372 252 292 300 196 294 96 290 24 240 26 158 28 76 104 32 200 24Z',PO='M40 34Q40 24 52 24H348Q360 24 360 34V286Q360 296 348 296H52Q40 296 40 286Z';
+const CELL={
+animal:[['cyt',`<path d="${AO}" ${A}/>`,250,266],['mem',`<path d="${AO}" ${L(14,'a')}/>`,376,150],['er',at('er',98,150,.92),98,150],['nuc',at('nuc',190,148,.98),214,120],['mit',at('mit',296,98,.76,20)+at('mit',166,254,.68),296,98],['gol',at('gol',306,196,.8),306,196],['rib',dots([[206,66],[238,70],[142,72],[62,104],[58,200],[108,232],[250,110],[340,140],[246,226],[230,258],[172,68],[254,178]]),238,70]],
+plant:[['wall',`<rect x="18" y="8" width="364" height="304" rx="26" ${L(16,'a')}/>`,382,160],['cyt',`<path d="${PO}" ${A}/>`,268,270],['mem',`<path d="${PO}" ${L(9,'a')}/>`,40,160],['vac',`<g transform="translate(150 92) scale(1.750 1.360)">${I.vac}</g>`,238,160],['nuc',at('nuc',90,92,.66),104,74],['er',at('er',98,170,.66),100,168],['chl',at('chl',100,248,.76)+at('chl',292,62,.7)+at('chl',196,262,.56),292,62],['mit',at('mit',184,62,.56)+at('mit',334,150,.44,80),184,62],['gol',at('gol',322,250,.66),326,252],['rib',dots([[138,46],[238,46],[58,150],[60,205],[142,210],[146,140],[238,86],[338,96],[334,210],[270,248]]),142,210]]};
+const cell=(m,state,now)=>{const it=CELL[m],n=it.find(x=>x[0]===now);return`<svg viewBox="8 0 384 320" role="img" aria-label="ภาพ${MODE[m][0]}">${it.map(([k,d])=>`<g class="p ${k==='cyt'?'cy':''} ${k===now?'now':state(k)?'':'hid'}" style="${vars(k)}">${d}</g>`).join('')}${n?`<g transform="translate(${n[2]} ${n[3]})"><circle r="17" fill="#ffd54a" stroke="#0f3557" stroke-width="3"/><text y="9" text-anchor="middle" font-size="25" font-weight="600" fill="#0f3557">?</text></g>`:''}</svg>`};
+let uid=0;
+const flask=r=>{const i='f'+uid++,c=r===1?'#18b06d':r?'#ffb91f':'#e2475f',d='M43 22V41L26 70Q23 77 31 77H69Q77 77 74 70L57 41V22';
+return`<svg viewBox="17 15 68 68" aria-hidden="true"><clipPath id="${i}"><path d="${d}Z"/></clipPath>${r?`<rect clip-path="url(#${i})" x="20" y="${r===1?36:56}" width="60" height="50" fill="${c}"/>`:''}<path d="${d}M38 21H62" fill="none" stroke="#0f3557" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="70" r="12" fill="${c}" stroke="#fff" stroke-width="3"/><path d="${r?'M65.500 70l4.500 4.500 8-9':'M67.500 65.500l9 9M76.500 65.500l-9 9'}" fill="none" stroke="${r?'#0f3557':'#fff'}" stroke-width="4" stroke-linecap="round"/></svg>`};
+const star=on=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12L61 37 88 40 68 58 74 85 50 71 26 85 32 58 12 40 39 37Z" fill="${on?'#ffd54a':'#fff'}" stroke="${on?'#f09a1a':'#8fb4d0'}" stroke-width="9" stroke-linejoin="round"/>${on?'<circle cx="41" cy="50" r="4" fill="#0f3557"/><circle cx="59" cy="50" r="4" fill="#0f3557"/><path d="M44 58q6 6 12 0" fill="none" stroke="#0f3557" stroke-width="4" stroke-linecap="round"/>':''}</svg>`;
+const mark=y=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${y?'M16 54L40 78 86 24':'M22 22L78 78M78 22L22 78'}" fill="none" stroke="${y?'#0b7a4b':'#c2304a'}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- game ---------- */
+const $=i=>document.getElementById(i),app=$('app'),bar=$('bar'),dlg=$('dlg');
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=(t,o)=>({t,bad:[],pt:null,...o});
+let G={v:2,mode:null};
+function begin(mode){let q;
+ if(mode==='cmp'){const tf=[...mix(TF.filter(x=>x[1])).slice(0,3),...mix(TF.filter(x=>!x[1])).slice(0,3)];
+  q=[...mix(['wall','chl','cen','vac',...mix(['nuc','mit','rib','er','gol','mem','cyt']).slice(0,4)]).map(k=>Q('sort',{k,opts:['p','b','a'],a:k==='cen'?'a':['wall','chl','vac'].includes(k)?'p':'b',max:2})),
+  ...mix(tf).map(x=>Q('tf',{txt:x[0],why:x[2],opts:[1,0],a:x[1],max:1})),...mix(QS).slice(0,4).map(x=>Q('q',{txt:x[0],opts:mix([x[1],...x[2]]),a:x[1],max:3}))]}
+ else{const all=mode==='plant'?PLANT:ANIMAL,o=k=>mix([k,...mix(all.filter(x=>x!==k)).slice(0,3)]);
+  q=mix(all).flatMap(k=>['name','fn'].map(t=>Q(t,{k,opts:o(k),a:k,max:3})))}
+ G={v:2,mode,q,n:0,end:false};draw();scrollTo(0,0)}
+const score=()=>G.q.reduce((a,s)=>a+(s.pt||0),0),wrong=()=>G.q.reduce((a,s)=>a+s.bad.length,0);
+const stars=()=>wrong()<=MODE[G.mode][2]?3:wrong()<=MODE[G.mode][1]?2:1;
+const text=(q,o)=>q.t==='fn'?P[o][3]:q.t==='sort'?BIN[o]:q.t==='tf'?(o?'จริง':'ไม่จริง'):P[o][0];
+const big=k=>k==='vac'?'แวคิวโอลขนาดใหญ่':P[k][0];
+const why=q=>q.why||(q.t==='sort'?(q.a==='b'?`${P[q.k][0]}พบได้ทั้งในเซลล์พืชและเซลล์สัตว์`:P[q.k][4]):P[q.t==='q'?q.a:q.k][4]);
+const pair=k=>G.q.filter(q=>q.k===k),passed=k=>{const a=pair(k);return a.every(q=>q.pt!==null)&&a.some(q=>q.pt)};
+function answer(o){const q=G.q[G.n];if(!q||q.pt!==null||q.bad.includes(o))return;
+ if(o===q.a)q.pt=1;else{q.bad.push(o);if(q.bad.length>=q.max)q.pt=0}draw()}
+function showWrong(){$('dt').textContent=`ผิดรวม ${wrong()} ครั้ง`;
+ $('dl').innerHTML=G.q.map((q,i)=>{if(!q.bad.length)return'';const live=q.pt===null,nm=q.k&&q.t!=='sort'&&pair(q.k)[0].pt===null?`การ์ดที่ ${(i>>1)+1}`:q.t==='sort'?big(q.k):q.k?P[q.k][0]:q.txt;
+ return`<div class="w"><b>${nm}</b>${q.t==='name'?' ช่องชื่อ':q.t==='fn'?' ช่องหน้าที่':''} ผิด ${q.bad.length} ครั้ง${q.bad.map(o=>`<div>เลือก <s>${text(q,o)}</s></div>`).join('')}<div class="${live?'':'a'}">${live?'ยังตอบอยู่':(q.pt?'ตอบถูกในที่สุด: ':'เฉลย: ')+text(q,q.a)}</div></div>`}).join('');dlg.showModal()}
+let pick='plant';
+function home(){bar.hidden=true;bar.style.display='none';
+ app.innerHTML=`<div class="home"><h1>Cell Card</h1><p>เปิดการ์ดปริศนา เติมชิ้นส่วนเซลล์ให้สมบูรณ์!</p><div class="modes"><button data-m="plant">${cell('plant',()=>1)}เซลล์พืช<small>10 การ์ด</small></button><button data-m="animal">${cell('animal',()=>1)}เซลล์สัตว์<small>7 การ์ด</small></button><button data-m="cmp"><svg viewBox="0 0 220 100" aria-hidden="true"><g class="p" style="${vars('wall')}">${I.wall}</g><g class="p" style="${vars('nuc')}" transform="translate(28 28) scale(.44)">${I.nuc}</g><g transform="translate(120 0)"><g class="p" style="${vars('mem')}">${I.mem}</g><g class="p" style="${vars('nuc')}" transform="translate(28 28) scale(.44)">${I.nuc}</g></g></svg>เปรียบเทียบเซลล์<small>3 ด่าน 18 ข้อ</small></button></div><button class="go" id="start">เริ่มเกม</button></div>`;
+ const mark=()=>app.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===pick));mark();
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pick=b.dataset.m;mark()});$('start').onclick=()=>begin(pick)}
+const mini={p:()=>cell('plant',()=>1),a:()=>cell('animal',()=>1),b:()=>`<svg viewBox="0 0 800 320" aria-hidden="true"><svg width="390" height="320" viewBox="8 0 384 320">${cell('plant',()=>1)}</svg><svg x="410" width="390" height="320" viewBox="8 0 384 320">${cell('animal',()=>1)}</svg></svg>`};
+function draw(){
+ if(!G.mode)return home();
+ const M=MODE[G.mode],q=G.q[G.n],cards=G.mode!=='cmp',N=G.q.length;bar.hidden=false;bar.style.display='';
+ const place=G.end?'':cards?`การ์ด ${(G.n>>1)+1}/${N/2}`:G.n<8?`ด่าน 1 ข้อ ${G.n+1}/8`:G.n<14?`ด่าน 2 ข้อ ${G.n-7}/6`:`ด่าน 3 ข้อ ${G.n-13}/4`;
+ bar.innerHTML=`<button class="sm" id="home">หน้าแรก</button><span>${M[0]} ${place}</span>${G.end?'':`<div class="n">คะแนน ${score()}</div>${wrong()?`<button class="sm" data-see>ผิด ${wrong()} ครั้ง</button>`:'<div>ผิด 0 ครั้ง</div>'}`}`;
+ $('home').onclick=()=>{G={v:2,mode:null};draw()};
+ if(G.end)return finish(M,cards,N);
+ const done=q.pt!==null,left=q.max-q.bad.length;
+ const msg=done?(q.pt?`<div class="msg good">${q.bad.length?`ถูกในครั้งที่ ${q.bad.length+1}`:'ถูกตั้งแต่ครั้งแรก!'} ได้ 1 คะแนน</div>`:'<div class="msg bad">ไม่เป็นไร ดูเฉลยแล้วจำไว้นะ</div>'):q.bad.length?`<div class="msg bad">ยังไม่ใช่ ลองได้อีก ${left} ครั้ง</div>`:'<div class="msg"></div>';
+ const next=done?`<p class="why">${why(q)}</p><button class="go" id="next">${G.n<N-1?'ต่อไป':'ดูผล'}</button>`:'';
+ const slot=`<div class="slot ${done?(q.pt?'ok':'no'):''}" data-drop>${done?text(q,q.a):'วางการ์ดคำตอบที่นี่'}</div>`;
+ const deck=done?'':`<div class="deck">${q.opts.map((o,i)=>`<button draggable="true" data-o="${i}" class="${q.bad.includes(o)?'x':''}" ${q.bad.includes(o)?'disabled':''}>${text(q,o)}</button>`).join('')}</div>`;
+ const bins=f=>done?slot:`<div class="bins">${q.opts.map((o,i)=>`<button data-o="${i}" data-drop="${i}" class="${q.bad.includes(o)?'x':''}" ${q.bad.includes(o)?'disabled':''}>${f(o)}${text(q,o)}</button>`).join('')}</div>`;
+ if(cards)app.innerHTML=`<div class="play"><div class="pic">${cell(G.mode,passed,q.k)}</div><div><h2>${q.t==='name'?'ส่วนที่มี ? ชื่ออะไร':`${P[q.k][0]} ทำหน้าที่อะไร`}</h2>${slot}${deck}${msg}${next}</div></div>`;
+ else if(q.t==='sort')app.innerHTML=`<div class="play"><div class="ask" draggable="true">${icon(q.k)}${big(q.k)}</div><div><h2>พบในเซลล์แบบไหน</h2><div style="height:.6rem"></div>${bins(o=>mini[o]())}${msg}${next}</div></div>`;
+ else if(q.t==='tf')app.innerHTML=`<div class="tf"><h2>จริงหรือไม่จริง</h2><div class="ask" draggable="true">${q.txt}</div><div>${bins(mark)}${msg}${next}</div></div>`;
+ else app.innerHTML=`<div><h2 style="font-size:2rem">${q.txt}</h2>${slot}${deck}${msg}${next}</div>`;
+ app.querySelectorAll('[data-o]').forEach(b=>{b.onclick=()=>answer(q.opts[+b.dataset.o]);b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.o)});
+ const ask=app.querySelector('.ask');if(ask)ask.ondragstart=e=>e.dataTransfer.setData('text/plain','ask');
+ app.querySelectorAll('[data-drop]').forEach(el=>{el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=e=>{e.preventDefault();el.classList.remove('over');const d=e.dataTransfer.getData('text/plain'),i=d==='ask'?el.dataset.drop:d;if(i!==''&&q.opts[+i]!==undefined)answer(q.opts[+i])}});
+ if(done){$('next').onclick=()=>{if(G.n<N-1)G.n++;else G.end=true;draw();scrollTo(0,0)};$('next').focus({preventScroll:true})}}
+function finish(M,cards,N){const n=stars(),row=(r,a,b)=>`<div>${flask(r)}<span><b>${a}</b>${b}</span></div>`;
+ const list=cards?`<h3>ผลของแต่ละการ์ด</h3><div class="list">${[...new Set(G.q.map(q=>q.k))].map(k=>{const s=pair(k).reduce((a,q)=>a+q.pt,0);return row(s/2,P[k][0],`${s}/2 ${s?'ผ่าน':'ยังไม่ผ่าน'}`)}).join('')}</div>`
+ :[['ด่าน 1 แยกกลุ่ม',0,8],['ด่าน 2 จริงหรือไม่จริง',8,14],['ด่าน 3 ถามความแตกต่าง',14,18]].map(([t,a,b])=>{const s=G.q.slice(a,b);return`<h3>${t} ได้ ${s.reduce((x,q)=>x+q.pt,0)}/${b-a}</h3><div class="list">${s.map(q=>row(q.pt,q.t==='sort'?big(q.k):q.txt,text(q,q.a))).join('')}</div>`}).join('');
+ app.innerHTML=`<div class="end"><div class="st" role="img" aria-label="ได้ ${n} ดาว">${[1,2,3].map(i=>star(i<=n)).join('')}</div><div><span>คะแนน</span><div class="big">${score()}/${N}</div></div><div><span>ผิดรวม</span><div class="big">${wrong()} ครั้ง</div></div></div>
+ <h3>ยิ่งผิดน้อย ยิ่งได้ดาวมาก</h3><div class="rule">${[[3,`ผิดไม่เกิน ${M[2]} ครั้ง`],[2,`ผิดไม่เกิน ${M[1]} ครั้ง`],[1,'เล่นจนจบ']].map(([k,t])=>`<div class="${k===n?'me':''}">${star(1).repeat(k)}<br>${t}${k===n?'<b>คุณได้ระดับนี้</b>':''}</div>`).join('')}</div>
+ <div class="act">${wrong()?`<button class="go alt" data-see>ดูข้อที่ผิด ${wrong()} ครั้ง</button>`:''}<button class="go" id="again">เล่นอีกครั้ง</button></div>${list}`;
+ $('again').onclick=()=>begin(G.mode)}
+$('dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-see]'))showWrong()});
+const start=d=>{if(d&&d.v===2)G=d;draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>G);
+if(h?.ready)h.ready(start);else start(h?.data);
+}
+</script></body></html>
