@@ -239,7 +239,7 @@
       '<h2>เปรียบเทียบเซลล์</h2><div class="meta">3 ด่าน ' + (CC.COUNTS.sort + CC.COUNTS.tf + CC.COUNTS.pick) + ' ข้อ</div></button>' +
       '</div>' +
 
-      '<div class="start-row"><button class="btn big ok" id="btn-start">▶ เริ่มเกม</button></div>' +
+      '<div class="start-row"><button class="btn big ok" id="btn-start">เริ่มเกม</button></div>' +
 
       '<details class="panel howto"><summary>วิธีเล่น</summary><ol>' +
       '<li>แตะป้ายหมายเลข แล้วขูดการ์ดเพื่อดูภาพชิ้นส่วน</li>' +
